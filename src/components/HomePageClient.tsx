@@ -255,18 +255,18 @@ export function HomePageClient() {
     >
       {/* Top Navbar */}
       <header className="card-glass sticky top-0 z-30">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:px-4 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-4 lg:px-8">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="btn-secondary flex h-9 w-9 shrink-0 items-center justify-center lg:hidden"
+              className="btn-secondary flex h-9 w-9 shrink-0 items-center justify-center xl:hidden"
               aria-label={isAr ? "القائمة" : "Menu"}
               aria-expanded={mobileMenuOpen}
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
-            <Link href="/" className="min-w-0">
+            <Link href="/" className="shrink-0">
               <span className="hidden sm:inline-flex">
                 <BrandLogo
                   size={30}
@@ -282,26 +282,23 @@ export function HomePageClient() {
 
           <nav
             aria-label={isAr ? "التنقل الرئيسي" : "Primary navigation"}
-            className="hidden items-center gap-4 text-xs font-medium lg:flex"
+            className="hidden items-center gap-4 whitespace-nowrap text-xs font-medium xl:flex"
             style={{ color: "var(--text-secondary)" }}
           >
-            <a href="#showcase" className="transition-colors hover:text-[var(--text-primary)]">
-              {isAr ? "المعرض" : "Showcase"}
+            <a href="#lean-or" className="transition-colors hover:text-[var(--text-primary)]">
+              {isAr ? "الرشيق + OR" : "Lean & OR"}
             </a>
             <a href="#layers" className="transition-colors hover:text-[var(--text-primary)]">
-              {isAr ? "طبقات النظام 3D" : "3D Layers"}
+              {isAr ? "طبقات 3D" : "3D Layers"}
+            </a>
+            <a href="#showcase" className="transition-colors hover:text-[var(--text-primary)]">
+              {isAr ? "المعرض" : "Showcase"}
             </a>
             <a href="#modules" className="transition-colors hover:text-[var(--text-primary)]">
               {isAr ? "الموديولات" : "Modules"}
             </a>
-            <a href="#lean-or-3d" className="transition-colors hover:text-[var(--text-primary)]">
-              {isAr ? "الرشيق وبحوث العمليات" : "Lean & OR"}
-            </a>
-            <a href="#workflow" className="transition-colors hover:text-[var(--text-primary)]">
-              {isAr ? "خطوات التشغيل" : "Workflow"}
-            </a>
             <a href="#roi" className="transition-colors hover:text-[var(--text-primary)]">
-              {isAr ? "حاسبة التوفير" : "ROI"}
+              {isAr ? "التوفير" : "ROI"}
             </a>
             <Link href="/guide" className="transition-colors hover:text-[var(--text-primary)]">
               {isAr ? "دليل 14 يوم" : "14-Day Guide"}
@@ -315,7 +312,7 @@ export function HomePageClient() {
             <button
               type="button"
               onClick={toggleLocale}
-              className="btn-secondary hidden h-8 items-center gap-1.5 px-2.5 text-xs sm:flex"
+              className="btn-secondary hidden h-8 items-center gap-1.5 whitespace-nowrap px-2.5 text-xs sm:flex"
             >
               <Globe className="h-3.5 w-3.5" style={{ color: "var(--text-muted)" }} aria-hidden="true" />
               {isAr ? "English" : "العربية"}
@@ -323,7 +320,7 @@ export function HomePageClient() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="btn-secondary hidden h-8 w-8 items-center justify-center sm:flex"
+              className="btn-secondary hidden h-8 w-8 shrink-0 items-center justify-center sm:flex"
               aria-label={isAr ? "تغيير المظهر" : "Toggle theme"}
             >
               {theme === "dark" ? (
@@ -332,10 +329,10 @@ export function HomePageClient() {
                 <Moon className="h-3.5 w-3.5" style={{ color: "var(--text-secondary)" }} aria-hidden="true" />
               )}
             </button>
-            <Link href="/login" className="btn-secondary hidden h-8 items-center px-3 text-xs sm:inline-flex">
+            <Link href="/login" className="btn-secondary hidden h-8 items-center whitespace-nowrap px-3 text-xs sm:inline-flex">
               {isAr ? "تسجيل الدخول" : "Sign In"}
             </Link>
-            <Link href="/signup" className="btn-brand hidden h-8 items-center px-3 text-xs md:inline-flex whitespace-nowrap">
+            <Link href="/signup" className="btn-brand hidden h-8 items-center whitespace-nowrap px-3 text-xs md:inline-flex">
               {isAr ? "إعداد مصنع جديد" : "New Factory Setup"}
             </Link>
             <Link
