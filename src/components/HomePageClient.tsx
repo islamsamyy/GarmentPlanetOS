@@ -294,6 +294,9 @@ export function HomePageClient() {
             <a href="#modules" className="transition-colors hover:text-[var(--text-primary)]">
               {isAr ? "الموديولات" : "Modules"}
             </a>
+            <a href="#lean-or-3d" className="transition-colors hover:text-[var(--text-primary)]">
+              {isAr ? "الرشيق وبحوث العمليات" : "Lean & OR"}
+            </a>
             <a href="#workflow" className="transition-colors hover:text-[var(--text-primary)]">
               {isAr ? "خطوات التشغيل" : "Workflow"}
             </a>
@@ -580,6 +583,11 @@ export function HomePageClient() {
           <ImplementationSteps3D isAr={isAr} />
         </div>
 
+        {/* Interactive 3D Lean + Operations Research Flow */}
+        <section id="lean-or-3d" className="stitch-rule mx-auto max-w-7xl px-4 py-12 lg:px-8">
+          <LeanOrDiagram3D isAr={isAr} />
+        </section>
+
         {/* Showcase / portfolio gallery */}
         <ShowcaseGallery isAr={isAr} />
 
@@ -712,10 +720,6 @@ export function HomePageClient() {
                 ? "الخلاصة: التصنيع الرشيق فلسفة تقتل الهدر على أرض المصنع، وبحوث العمليات علم يحوّل قرارات المصنع إلى أرقام وأفضل حل ممكن. الأول يقول لك «ماذا نصلح»، والثاني يقول لك «بكم وبأي ترتيب»."
                 : "Lean Manufacturing eliminates floor waste, while Operations Research turns factory constraints into exact numerical decisions. Lean tells you what to fix; OR tells you how much and in what order."}
             </p>
-          </div>
-
-          <div className="mb-8">
-            <LeanOrDiagram3D isAr={isAr} />
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

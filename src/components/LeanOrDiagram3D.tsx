@@ -124,9 +124,36 @@ export function LeanOrDiagram3D({ isAr }: { isAr: boolean }) {
     grid.position.y = -0.05;
     scene.add(grid);
 
-    // 3D Node Boxes
+    // 3D Node Boxes + Canvas Text Labels
     const nodeMeshes: THREE.Mesh[] = [];
-    const boxGeo = new THREE.BoxGeometry(1.9, 0.45, 1.15);
+    const boxGeo = new THREE.BoxGeometry(2.1, 0.45, 1.2);
+
+    const makeLabelSprite = (text: string, borderColor: string) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "rgba(9, 9, 11, 0.88)";
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(8, 12, 496, 104, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fafafa";
+        ctx.font = "bold 28px 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 256, 64);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.scale.set(2.35, 0.6, 1);
+      return sprite;
+    };
 
     FLOW_NODES.forEach((node, idx) => {
       const color = idx === 1 ? accentHex : idx === 2 ? infoHex : "#27272a";
@@ -140,6 +167,10 @@ export function LeanOrDiagram3D({ isAr }: { isAr: boolean }) {
       mesh.userData = { idx };
       scene.add(mesh);
       nodeMeshes.push(mesh);
+
+      const label = makeLabelSprite(isAr ? node.titleAr : node.titleEn, idx === 1 ? accentHex : idx === 2 ? infoHex : "#52525b");
+      label.position.set(node.x, 0.92, node.z);
+      scene.add(label);
     });
 
     // Flow curves: 0->1->3->4 (top) and 0->2->3->4 (bottom)
@@ -235,7 +266,7 @@ export function LeanOrDiagram3D({ isAr }: { isAr: boolean }) {
       renderer.domElement.removeEventListener("click", handleClick);
       renderer.dispose();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isAr]);
 
   const current = FLOW_NODES[activeIdx] ?? FLOW_NODES[0];
 

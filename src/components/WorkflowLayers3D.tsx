@@ -361,7 +361,7 @@ export function WorkflowLayers3D({ isAr }: { isAr: boolean }) {
           <div className="card-industrial p-4 lg:col-span-6">
             <div className="mb-2 flex items-center justify-between text-[11px]" style={{ color: "var(--text-muted)" }}>
               <span className="font-mono-kpi" style={{ color: "var(--accent-ink)" }}>
-                L1 → L6 · Three.js Stack
+                {isAr ? "L1 → L6 · طبقات النظام" : "L1 → L6 · System Architecture"}
               </span>
               <span>{isAr ? "اضغط على أي طبقة للتركيز" : "Click any slab to inspect"}</span>
             </div>
