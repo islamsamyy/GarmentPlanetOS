@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import {
   CheckCircle2,
+  Clock,
   Fingerprint,
   Search,
   Sparkles,
@@ -13,6 +15,7 @@ import {
   Printer,
   Trash2,
   UserPlus,
+  X,
 } from "lucide-react";
 import {
   Bar,
@@ -25,6 +28,7 @@ import {
   YAxis,
 } from "recharts";
 import { useApp } from "@/components/AppProvider";
+import { getTokenColor } from "@/lib/theme-tokens";
 
 interface OperatorDailyEntry {
   machine_code: string;
@@ -94,19 +98,63 @@ function computeGrade(op: OperatorDailyEntry): "A" | "B" | "C" | "—" {
   return "C";
 }
 
-const STORAGE_KEY = "stitchplant_80_operators_daily_v1";
+interface AttendanceLogEntry {
+  id: string;
+  date: string;
+  machine_code: string;
+  operator_name: string;
+  biometric_id: string;
+  line_code: string;
+  check_in_time?: string;
+  check_out_time?: string;
+  produced_qty: number;
+  pass_qty: number;
+  reject_qty: number;
+}
+
+function parseMinutes(hhmm?: string): number | null {
+  if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return null;
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function computeDurationMinutes(checkIn?: string, checkOut?: string): number {
+  const start = parseMinutes(checkIn);
+  const end = parseMinutes(checkOut);
+  if (start === null || end === null) return 0;
+  return Math.max(0, end - start);
+}
+
+function formatDuration(checkIn?: string, checkOut?: string, isAr = true): string {
+  if (!checkIn) return isAr ? "لم يسجل دخول" : "No check-in";
+  if (!checkOut) return isAr ? "قيد العمل" : "On shift";
+  const mins = computeDurationMinutes(checkIn, checkOut);
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return isAr ? `${h} س ${m} د` : `${h}h ${m}m`;
+}
+
+const STORAGE_KEY = "garmentplanet_80_operators_daily_v1";
+const LEGACY_STORAGE_KEY = "stitchplant_80_operators_daily_v1";
+const LOGS_STORAGE_KEY = "garmentplanet_attendance_logs_v1";
 
 export default function OperatorCheckPage() {
-  const { locale } = useApp();
+  const { locale, theme } = useApp();
   const isAr = locale === "ar";
+  void theme;
 
   const [machineScale, setMachineScale] = useState(80);
   const [operators, setOperators] = useState<OperatorDailyEntry[]>(() => buildOperators(80));
+  const [attendanceLogs, setAttendanceLogs] = useState<AttendanceLogEntry[]>([]);
   const [selectedCode, setSelectedCode] = useState("M-01");
   const [lineFilter, setLineFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [activeMode, setActiveMode] = useState<"end_of_day" | "attendance">("end_of_day");
   const [selectedDate, setSelectedDate] = useState("2026-12-26");
+  const [reportDateFrom, setReportDateFrom] = useState("2026-12-26");
+  const [reportDateTo, setReportDateTo] = useState("2026-12-26");
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportScope, setReportScope] = useState<"single" | "all">("single");
   const [lastSavedAt, setLastSavedAt] = useState<string>("");
   const [produced, setProduced] = useState(0);
   const [passQty, setPassQty] = useState(0);
@@ -119,13 +167,25 @@ export default function OperatorCheckPage() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy) {
+          localStorage.setItem(STORAGE_KEY, legacy);
+          raw = legacy;
+        }
+      }
       if (raw) {
         const parsed = JSON.parse(raw) as OperatorDailyEntry[];
         if (Array.isArray(parsed) && parsed.length > 0) {
           setOperators(parsed);
           setMachineScale(parsed.length);
         }
+      }
+      const logsRaw = localStorage.getItem(LOGS_STORAGE_KEY);
+      if (logsRaw) {
+        const parsedLogs = JSON.parse(logsRaw) as AttendanceLogEntry[];
+        if (Array.isArray(parsedLogs)) setAttendanceLogs(parsedLogs);
       }
     } catch {
       // ignore storage errors
@@ -186,40 +246,93 @@ export default function OperatorCheckPage() {
     setRejectQty(r);
   };
 
-  const handlePunchInOut = (type: "IN" | "OUT") => {
+  const upsertAttendanceLog = (entry: OperatorDailyEntry) => {
+    const logId = `${selectedDate}:${entry.machine_code}`;
+    const logItem: AttendanceLogEntry = {
+      id: logId,
+      date: selectedDate,
+      machine_code: entry.machine_code,
+      operator_name: entry.operator_name,
+      biometric_id: entry.biometric_id,
+      line_code: entry.line_code,
+      check_in_time: entry.check_in_time,
+      check_out_time: entry.check_out_time,
+      produced_qty: entry.produced_qty,
+      pass_qty: entry.pass_qty,
+      reject_qty: entry.reject_qty,
+    };
+    setAttendanceLogs((prev) => {
+      const filteredLogs = prev.filter((l) => l.id !== logId);
+      const nextLogs = [logItem, ...filteredLogs];
+      try {
+        localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(nextLogs));
+      } catch {
+        // ignore
+      }
+      return nextLogs;
+    });
+  };
+
+  const handlePunchInOut = (type: "IN" | "OUT", targetMachineCode?: string) => {
+    const targetCode = targetMachineCode ?? selected.machine_code;
+    const targetOp = operators.find((o) => o.machine_code === targetCode) ?? selected;
     const now = new Date();
     const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    const finalProduced = Math.max(produced, passQty + rejectQty);
-    const next = operators.map((o) =>
-      o.machine_code === selected.machine_code
-        ? type === "IN"
+    const isCurrentSelected = targetOp.machine_code === selected.machine_code;
+    const finalProduced = isCurrentSelected
+      ? Math.max(produced, passQty + rejectQty)
+      : targetOp.produced_qty;
+    const finalPass = isCurrentSelected ? passQty : targetOp.pass_qty;
+    const finalReject = isCurrentSelected ? rejectQty : targetOp.reject_qty;
+
+    let updatedOp: OperatorDailyEntry = targetOp;
+    const next = operators.map((o) => {
+      if (o.machine_code !== targetCode) return o;
+      updatedOp =
+        type === "IN"
           ? { ...o, checked_in: true, check_in_time: hhmm, check_out_time: undefined }
           : {
               ...o,
-              checked_in: true,
+              checked_in: false,
               check_in_time: o.check_in_time ?? "08:00",
               check_out_time: hhmm,
               produced_qty: finalProduced,
-              pass_qty: passQty,
-              reject_qty: rejectQty,
+              pass_qty: finalPass,
+              reject_qty: finalReject,
               logged_today: true,
-            }
-        : o
-    );
+            };
+      return updatedOp;
+    });
+
     setOperators(next);
+    setSelectedCode(targetCode);
+    upsertAttendanceLog(updatedOp);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
       // ignore
     }
+
+    fetch("/api/biometric/punch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        device_serial: "GP-TERMINAL-01",
+        biometric_device_user_id: targetOp.biometric_id,
+        punch_type: type === "IN" ? "check_in" : "check_out",
+        punched_at: `${selectedDate}T${hhmm}:00`,
+      }),
+    }).catch(() => undefined);
+
+    const dur = formatDuration(updatedOp.check_in_time, updatedOp.check_out_time, isAr);
     setSavedBanner(
       type === "IN"
         ? isAr
-          ? `تم تسجيل دخول (IN) للعامل ${selected.operator_name} الساعة ${hhmm}`
-          : `Clocked IN ${selected.operator_name} at ${hhmm}`
+          ? `تم تسجيل دخول (IN) للعامل ${targetOp.operator_name} الساعة ${hhmm}`
+          : `Clocked IN ${targetOp.operator_name} at ${hhmm}`
         : isAr
-        ? `تم تسجيل خروج (OUT) الساعة ${hhmm} وحفظ الإنتاج (${finalProduced} قطعة · هالك ${rejectQty})`
-        : `Clocked OUT at ${hhmm} & saved (${finalProduced} pcs · ${rejectQty} reject)`
+        ? `تم تسجيل خروج (OUT) للعامل ${targetOp.operator_name} الساعة ${hhmm} (المدة: ${dur}) وحفظ الإنتاج (${finalProduced} قطعة)`
+        : `Clocked OUT ${targetOp.operator_name} at ${hhmm} (${dur}) & saved (${finalProduced} pcs)`
     );
   };
 
@@ -283,6 +396,8 @@ export default function OperatorCheckPage() {
         : o
     );
     setOperators(next);
+    const updatedSelected = next.find((o) => o.machine_code === selected.machine_code);
+    if (updatedSelected) upsertAttendanceLog(updatedSelected);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
@@ -303,27 +418,91 @@ export default function OperatorCheckPage() {
     );
   };
 
-  const handlePrintOperatorReport = () => {
-    const effPct = selected.target_qty > 0 ? ((produced / selected.target_qty) * 100).toFixed(1) : "0";
-    const qualPct = produced > 0 ? ((passQty / produced) * 100).toFixed(1) : "0";
-    const win = window.open("", "_blank", "width=720,height=520");
-    if (!win) return;
+  const openReportPreview = (scope: "single" | "all") => {
+    setReportScope(scope);
+    setReportModalOpen(true);
+  };
+
+  const handlePrintOperatorReport = (scope: "single" | "all" = reportScope) => {
+    const periodLabel =
+      reportDateFrom === reportDateTo ? reportDateFrom : `${reportDateFrom} ← ${reportDateTo}`;
+    const rowsSource =
+      scope === "single"
+        ? [
+            {
+              ...selected,
+              produced_qty: Math.max(produced, passQty + rejectQty),
+              pass_qty: passQty,
+              reject_qty: rejectQty,
+            },
+          ]
+        : filtered;
+
+    const tableRowsHtml = rowsSource
+      .map((op) => {
+        const eff = op.target_qty > 0 ? ((op.produced_qty / op.target_qty) * 100).toFixed(1) : "0.0";
+        const qual = op.produced_qty > 0 ? ((op.pass_qty / op.produced_qty) * 100).toFixed(1) : "0.0";
+        const dur = formatDuration(op.check_in_time, op.check_out_time, isAr);
+        const grade = computeGrade(op);
+        return `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.machine_code}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.operator_name}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.biometric_id}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.line_code}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.check_in_time ?? "—"}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.check_out_time ?? "—"}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${dur}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.produced_qty} (${eff}%)</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.pass_qty} (${qual}%)</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;">${op.reject_qty}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px 8px;"><strong>${grade}</strong></td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    const win = window.open("", "_blank", "width=960,height=680");
+    if (!win) {
+      window.print();
+      return;
+    }
     win.document.write(`
       <html dir="${isAr ? "rtl" : "ltr"}">
-        <head><title>${selected.machine_code} - ${selected.operator_name}</title></head>
+        <head><title>${scope === "single" ? `${selected.machine_code} - ${selected.operator_name}` : "Garment Planet OS - Operators Report"}</title></head>
         <body style="font-family:system-ui,sans-serif;padding:24px;color:#0f172a;">
-          <h2 style="margin:0 0 6px;">${isAr ? "تقرير أداء عامل يومي — Garment Planet OS" : "Daily Operator Performance Report"}</h2>
+          <h2 style="margin:0 0 6px;">${
+            scope === "single"
+              ? isAr
+                ? "تقرير أداء وحضور عامل — Garment Planet OS"
+                : "Operator Attendance & Performance Report"
+              : isAr
+              ? "تقرير أداء وحضور جميع العمال — Garment Planet OS"
+              : "All Operators Attendance & Performance Report"
+          }</h2>
           <div style="color:#475569;font-size:13px;margin-bottom:16px;">
-            ${selected.operator_name} · ${selected.machine_code} · ${selected.biometric_id} · ${selected.line_code} · <strong>${selectedDate}</strong>
+            ${isAr ? "الفترة الزمنية:" : "Period:"} <strong>${periodLabel}</strong>
+            · ${isAr ? "عدد العمال:" : "Workers:"} <strong>${rowsSource.length}</strong>
           </div>
-          <table style="width:100%;border-collapse:collapse;font-size:13px;">
-            <tr><th style="border:1px solid #cbd5e1;padding:8px;text-align:start;">${isAr ? "الحضور (بصمة)" : "Attendance"}</th><td style="border:1px solid #cbd5e1;padding:8px;">${selected.checked_in ? (isAr ? "حاضر" : "Present") : (isAr ? "غائب" : "Absent")}</td></tr>
-            <tr><th style="border:1px solid #cbd5e1;padding:8px;text-align:start;">${isAr ? "إجمالي الإنتاج" : "Produced"}</th><td style="border:1px solid #cbd5e1;padding:8px;">${produced} / ${selected.target_qty} (${effPct}%)</td></tr>
-            <tr><th style="border:1px solid #cbd5e1;padding:8px;text-align:start;">${isAr ? "سليم كواليتي" : "QC Pass"}</th><td style="border:1px solid #cbd5e1;padding:8px;">${passQty} (${qualPct}%)</td></tr>
-            <tr><th style="border:1px solid #cbd5e1;padding:8px;text-align:start;">${isAr ? "الهالك" : "Reject"}</th><td style="border:1px solid #cbd5e1;padding:8px;">${rejectQty}</td></tr>
-            <tr><th style="border:1px solid #cbd5e1;padding:8px;text-align:start;">${isAr ? "المستوى" : "Grade"}</th><td style="border:1px solid #cbd5e1;padding:8px;"><strong>${selectedGrade}</strong></td></tr>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "الماكينة" : "Machine"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "العامل" : "Operator"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "البصمة" : "Biometric"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "الخط" : "Line"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "دخول" : "IN"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "خروج" : "OUT"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "المدة" : "Duration"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "الإنتاج" : "Produced"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "سليم" : "Pass"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "هالك" : "Reject"}</th>
+                <th style="border:1px solid #cbd5e1;padding:6px 8px;text-align:start;">${isAr ? "التقييم" : "Grade"}</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHtml}</tbody>
           </table>
-          <script>window.onload=function(){window.print();}</script>
+          <script>setTimeout(function(){window.focus();window.print();},250);</script>
         </body>
       </html>
     `);
@@ -464,22 +643,49 @@ export default function OperatorCheckPage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="font-mono-kpi rounded-lg border px-3 py-2 text-xs font-bold"
-            style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+              {isAr ? "من:" : "From:"}
+            </span>
+            <input
+              type="date"
+              value={reportDateFrom}
+              onChange={(e) => {
+                setReportDateFrom(e.target.value);
+                setSelectedDate(e.target.value);
+              }}
+              className="font-mono-kpi rounded-lg border px-2.5 py-1.5 text-xs font-bold"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+              {isAr ? "إلى:" : "To:"}
+            </span>
+            <input
+              type="date"
+              value={reportDateTo}
+              onChange={(e) => setReportDateTo(e.target.value)}
+              className="font-mono-kpi rounded-lg border px-2.5 py-1.5 text-xs font-bold"
+              style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+            />
+          </div>
           <button
             type="button"
-            onClick={handlePrintOperatorReport}
-            className="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold"
-            style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-elevated)" }}
+            onClick={() => openReportPreview("single")}
+            className="btn-secondary flex items-center gap-1.5 px-3 py-2 text-xs font-bold"
           >
-            <Printer className="h-3.5 w-3.5 text-amber-400" />
+            <Printer className="h-3.5 w-3.5" style={{ color: "var(--viz-active)" }} />
             {isAr ? "تقرير العامل" : "Operator Report"}
+          </button>
+          <button
+            type="button"
+            onClick={() => openReportPreview("all")}
+            className="btn-brand flex items-center gap-1.5 px-3 py-2 text-xs font-bold"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            {isAr ? "تقرير كل العمال" : "All Workers Report"}
           </button>
         </div>
       </div>
@@ -527,45 +733,68 @@ export default function OperatorCheckPage() {
                   : "Synced automatically from biometric terminals (ZKTeco / Hikvision) or toggle manually."}
               </p>
             </div>
-            <span className="font-mono-kpi text-xs font-bold text-emerald-400">
-              {stats.presentCount} / 80 {isAr ? "حاضر" : "Present"}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-kpi text-xs font-bold" style={{ color: "var(--success-ink)" }}>
+                <bdi dir="ltr">{stats.presentCount} / {operators.length}</bdi> {isAr ? "حاضر" : "Present"}
+              </span>
+              <button
+                type="button"
+                onClick={() => handlePunchInOut("IN")}
+                className="btn-brand flex h-8 items-center gap-1.5 px-3 text-xs"
+              >
+                <Fingerprint className="h-3.5 w-3.5" />
+                {isAr ? `دخول (${selected.machine_code})` : `Clock IN (${selected.machine_code})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePunchInOut("OUT")}
+                className="btn-secondary flex h-8 items-center gap-1.5 px-3 text-xs"
+              >
+                <Clock className="h-3.5 w-3.5" />
+                {isAr ? `خروج (${selected.machine_code})` : `Clock OUT (${selected.machine_code})`}
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8">
-            {filtered.map((op) => (
-              <button
-                key={op.machine_code}
-                onClick={() => {
-                  const next = operators.map((item) =>
-                    item.machine_code === op.machine_code
-                      ? { ...item, checked_in: !item.checked_in }
-                      : item
-                  );
-                  setOperators(next);
-                  try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-                  } catch {
-                    // ignore
-                  }
-                }}
-                className="rounded-lg border p-2.5 text-start transition-all"
-                style={{
-                  borderColor: op.checked_in ? "#22c55e" : "#ef4444",
-                  backgroundColor: op.checked_in ? "rgba(34, 197, 94, 0.10)" : "rgba(239, 68, 68, 0.08)",
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-kpi text-xs font-bold">{op.machine_code}</span>
-                  <span className={`text-[10px] font-bold ${op.checked_in ? "text-emerald-400" : "text-red-400"}`}>
-                    {op.checked_in ? (isAr ? "حاضر" : "IN") : isAr ? "غائب" : "OUT"}
-                  </span>
-                </div>
-                <div className="mt-1 truncate text-[11px]">{op.operator_name}</div>
-                <div className="font-mono-kpi text-[10px]" style={{ color: "var(--text-muted)" }}>
-                  {op.biometric_id}
-                </div>
-              </button>
-            ))}
+            {filtered.map((op) => {
+              const isSelected = op.machine_code === selectedCode;
+              const dur = formatDuration(op.check_in_time, op.check_out_time, isAr);
+              return (
+                <button
+                  key={op.machine_code}
+                  type="button"
+                  onClick={() => handlePunchInOut(op.checked_in ? "OUT" : "IN", op.machine_code)}
+                  className="rounded-lg border p-2.5 text-start transition-all"
+                  style={{
+                    borderColor: isSelected
+                      ? "var(--viz-active)"
+                      : op.checked_in
+                      ? "var(--success-border)"
+                      : "var(--danger-border)",
+                    backgroundColor: op.checked_in ? "var(--success-soft)" : "var(--danger-soft)",
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono-kpi text-xs font-bold">{op.machine_code}</span>
+                    <span
+                      className="text-[10px] font-bold"
+                      style={{ color: op.checked_in ? "var(--success-ink)" : "var(--danger-ink)" }}
+                    >
+                      {op.checked_in ? (isAr ? "حاضر" : "IN") : op.check_out_time ? (isAr ? "انصرف" : "OUT") : isAr ? "غائب" : "ABS"}
+                    </span>
+                  </div>
+                  <div className="mt-1 truncate text-[11px] font-medium">{op.operator_name}</div>
+                  <div className="font-mono-kpi text-[10px]" style={{ color: "var(--text-muted)" }}>
+                    <bdi dir="ltr">
+                      {op.check_in_time ?? "—"} → {op.check_out_time ?? "—"}
+                    </bdi>
+                  </div>
+                  <div className="mt-0.5 text-[10px]" style={{ color: "var(--text-secondary)" }}>
+                    {dur}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : (
@@ -789,13 +1018,21 @@ export default function OperatorCheckPage() {
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={lineChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#242e40" />
-                <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} />
-                <YAxis stroke="#94a3b8" fontSize={12} />
-                <Tooltip contentStyle={{ backgroundColor: "#11161f", borderColor: "#242e40", color: "#f1f5f9", fontSize: "12px" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+                <XAxis dataKey="name" stroke={getTokenColor("--text-muted", "var(--text-muted)")} fontSize={12} />
+                <YAxis stroke={getTokenColor("--text-muted", "var(--text-muted)")} fontSize={12} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "var(--bg-surface)",
+                    borderColor: "var(--border-strong)",
+                    color: "var(--text-primary)",
+                    fontSize: "12px",
+                    borderRadius: "8px",
+                  }}
+                />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
-                <Bar dataKey="Pass" stackId="a" fill="#22c55e" />
-                <Bar dataKey="Reject" stackId="a" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Pass" stackId="a" fill={getTokenColor("--chart-1", "var(--chart-1)")} />
+                <Bar dataKey="Reject" stackId="a" fill={getTokenColor("--chart-6", "var(--chart-6)")} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -841,8 +1078,8 @@ export default function OperatorCheckPage() {
                 onClick={() => setSelectedCode(op.machine_code)}
                 className="rounded-lg border p-2 text-start transition-all"
                 style={{
-                  borderColor: active ? "#f5b800" : "var(--border-subtle)",
-                  backgroundColor: active ? "rgba(245, 184, 0, 0.14)" : "var(--bg-elevated)",
+                  borderColor: active ? "var(--viz-active)" : "var(--border-subtle)",
+                  backgroundColor: active ? "var(--accent-soft)" : "var(--bg-elevated)",
                 }}
               >
                 <div className="flex items-center justify-between">
@@ -872,6 +1109,139 @@ export default function OperatorCheckPage() {
       </div>
         </>
       )}
+
+      {/* Printable Report Preview Modal (never blocked by popup blockers) */}
+      <Dialog.Root open={reportModalOpen} onOpenChange={setReportModalOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay
+            className="fixed inset-0 z-50 backdrop-blur-[2px]"
+            style={{ backgroundColor: "rgba(0, 0, 0, 0.65)" }}
+          />
+          <Dialog.Content
+            dir={isAr ? "rtl" : "ltr"}
+            aria-describedby={undefined}
+            className="fixed start-1/2 top-1/2 z-50 flex max-h-[85vh] w-[min(95vw,64rem)] -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2 flex-col overflow-hidden rounded-xl border"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--border-strong)",
+              boxShadow: "var(--shadow-overlay)",
+              color: "var(--text-primary)",
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4" style={{ borderColor: "var(--border-subtle)" }}>
+              <div>
+                <Dialog.Title className="text-sm font-semibold">
+                  {reportScope === "single"
+                    ? isAr
+                      ? `تقرير أداء وحضور العامل: ${selected.operator_name} (${selected.machine_code})`
+                      : `Operator Report: ${selected.operator_name} (${selected.machine_code})`
+                    : isAr
+                    ? `تقرير أداء وحضور جميع العمال (${filtered.length} عامل)`
+                    : `All Operators Report (${filtered.length} workers)`}
+                </Dialog.Title>
+                <div className="mt-1 font-mono-kpi text-[11px]" style={{ color: "var(--text-muted)" }}>
+                  {isAr ? "الفترة الزمنية:" : "Period:"}{" "}
+                  <bdi dir="ltr">
+                    {reportDateFrom} → {reportDateTo}
+                  </bdi>
+                  {" · "}
+                  {isAr ? `سجلات البصمة المحفوظة: ${attendanceLogs.length}` : `Saved punches: ${attendanceLogs.length}`}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReportScope(reportScope === "single" ? "all" : "single")}
+                  className="btn-secondary h-8 px-3 text-xs"
+                >
+                  {reportScope === "single"
+                    ? isAr
+                      ? "عرض كل العمال"
+                      : "Show All Workers"
+                    : isAr
+                    ? "عرض العامل المحدد فقط"
+                    : "Selected Worker Only"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handlePrintOperatorReport(reportScope)}
+                  className="btn-brand flex h-8 items-center gap-1.5 px-3 text-xs"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  {isAr ? "طباعة التقرير" : "Print"}
+                </button>
+                <Dialog.Close asChild>
+                  <button
+                    type="button"
+                    className="btn-secondary flex h-8 w-8 items-center justify-center"
+                    aria-label={isAr ? "إغلاق" : "Close"}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </Dialog.Close>
+              </div>
+            </div>
+
+            <div className="overflow-auto p-4">
+              <table className="table-industrial">
+                <thead>
+                  <tr>
+                    <th className="text-start">{isAr ? "الماكينة" : "Machine"}</th>
+                    <th className="text-start">{isAr ? "العامل" : "Operator"}</th>
+                    <th className="text-start">{isAr ? "البصمة" : "Biometric"}</th>
+                    <th className="text-start">{isAr ? "الخط" : "Line"}</th>
+                    <th className="text-start">{isAr ? "دخول" : "IN"}</th>
+                    <th className="text-start">{isAr ? "خروج" : "OUT"}</th>
+                    <th className="text-start">{isAr ? "المدة" : "Duration"}</th>
+                    <th className="text-start">{isAr ? "الإنتاج" : "Produced"}</th>
+                    <th className="text-start">{isAr ? "سليم" : "Pass"}</th>
+                    <th className="text-start">{isAr ? "هالك" : "Reject"}</th>
+                    <th className="text-start">{isAr ? "التقييم" : "Grade"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(reportScope === "single"
+                    ? [
+                        {
+                          ...selected,
+                          produced_qty: Math.max(produced, passQty + rejectQty),
+                          pass_qty: passQty,
+                          reject_qty: rejectQty,
+                        },
+                      ]
+                    : filtered
+                  ).map((op) => {
+                    const eff = op.target_qty > 0 ? ((op.produced_qty / op.target_qty) * 100).toFixed(1) : "0.0";
+                    const qual = op.produced_qty > 0 ? ((op.pass_qty / op.produced_qty) * 100).toFixed(1) : "0.0";
+                    const grade = computeGrade(op);
+                    return (
+                      <tr key={op.machine_code}>
+                        <td className="font-mono-kpi">{op.machine_code}</td>
+                        <td className="font-medium">{op.operator_name}</td>
+                        <td className="font-mono-kpi">{op.biometric_id}</td>
+                        <td className="font-mono-kpi">{op.line_code}</td>
+                        <td className="font-mono-kpi">{op.check_in_time ?? "—"}</td>
+                        <td className="font-mono-kpi">{op.check_out_time ?? "—"}</td>
+                        <td>{formatDuration(op.check_in_time, op.check_out_time, isAr)}</td>
+                        <td className="font-mono-kpi">
+                          <bdi dir="ltr">{op.produced_qty} ({eff}%)</bdi>
+                        </td>
+                        <td className="font-mono-kpi" style={{ color: "var(--success-ink)" }}>
+                          <bdi dir="ltr">{op.pass_qty} ({qual}%)</bdi>
+                        </td>
+                        <td className="font-mono-kpi" style={{ color: "var(--danger-ink)" }}>
+                          {op.reject_qty}
+                        </td>
+                        <td className="font-mono-kpi font-bold">{grade}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

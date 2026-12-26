@@ -93,6 +93,25 @@ const ImplementationSteps3D = dynamic(
   }
 );
 
+const LeanOrDiagram3D = dynamic(
+  () => import("@/components/LeanOrDiagram3D").then((m) => m.LeanOrDiagram3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="flex h-72 w-full items-center justify-center rounded-xl border text-xs"
+        style={{
+          backgroundColor: "var(--bg-surface)",
+          borderColor: "var(--border-subtle)",
+          color: "var(--text-muted)",
+        }}
+      >
+        جاري تحميل مخطط التصنيع الرشيق وبحوث العمليات 3D...
+      </div>
+    ),
+  }
+);
+
 const STAGES_3D: StationStepItem[] = [
   {
     code: "01",
@@ -667,6 +686,217 @@ export function HomePageClient() {
                 </Link>
               );
             })}
+          </div>
+        </section>
+
+        {/* Lean Manufacturing + Operations Research Section */}
+        <section id="lean-or" className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
+          <div className="mb-8 text-center">
+            <span
+              className="factory-ticket inline-block px-2.5 py-1 text-[11px] font-medium"
+              style={{
+                backgroundColor: "var(--accent-soft)",
+                borderColor: "var(--accent-border)",
+                color: "var(--accent-ink)",
+              }}
+            >
+              {isAr ? "لماذا Garment Planet OS مختلف؟" : "Why Garment Planet OS is different"}
+            </span>
+            <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
+              {isAr
+                ? "مبني على التصنيع الرشيق (Lean) وبحوث العمليات (OR)"
+                : "Built on Lean Manufacturing & Operations Research (OR)"}
+            </h2>
+            <p className="mx-auto mt-2 max-w-3xl text-xs leading-relaxed sm:text-sm" style={{ color: "var(--text-secondary)" }}>
+              {isAr
+                ? "الخلاصة: التصنيع الرشيق فلسفة تقتل الهدر على أرض المصنع، وبحوث العمليات علم يحوّل قرارات المصنع إلى أرقام وأفضل حل ممكن. الأول يقول لك «ماذا نصلح»، والثاني يقول لك «بكم وبأي ترتيب»."
+                : "Lean Manufacturing eliminates floor waste, while Operations Research turns factory constraints into exact numerical decisions. Lean tells you what to fix; OR tells you how much and in what order."}
+            </p>
+          </div>
+
+          <div className="mb-8">
+            <LeanOrDiagram3D isAr={isAr} />
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {/* Lean Manufacturing */}
+            <div className="card-industrial space-y-5 p-5 sm:p-6">
+              <div>
+                <h3 className="text-base font-semibold" style={{ color: "var(--accent-ink)" }}>
+                  {isAr ? "أولاً: التصنيع الرشيق (Lean Manufacturing)" : "1. Lean Manufacturing"}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                  {isAr
+                    ? "بدايته من تويوتا في اليابان، وجوهره: احذف كل شيء لا يضيف قيمة للعميل. الإنتاج ينساب حسب طلب العميل بأقل مخزون وأقل عيوب وبمشاركة العمال."
+                    : "Rooted in the Toyota Production System: remove everything that adds no value for the customer, with smooth flow and worker-led improvement."}
+                </p>
+              </div>
+
+              <div className="overflow-x-auto rounded-lg border" style={{ borderColor: "var(--border-subtle)" }}>
+                <table className="table-industrial">
+                  <thead>
+                    <tr>
+                      <th className="text-start">{isAr ? "الهدر (7 Wastes)" : "Waste"}</th>
+                      <th className="text-start">{isAr ? "مثال في مصنع ملابس" : "Garment Factory Example"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      { w: "الإنتاج الزائد", ex: "قص 10 آلاف قطعة قبل تأكيد الطلب", wEn: "Overproduction", exEn: "Cutting 10,000 pcs before order confirmation" },
+                      { w: "الانتظار", ex: "عمال الخياطة واقفون لأن القص تأخر", wEn: "Waiting", exEn: "Sewing operators idle waiting for cut bundles" },
+                      { w: "النقل", ex: "تنقل البضاعة بين الأدوار بلا داعٍ", wEn: "Transport", exEn: "Unnecessary bundle movement between floors" },
+                      { w: "المعالجة الزائدة", ex: "فحص مزدوج لنفس القطعة", wEn: "Over-processing", exEn: "Duplicate inspection on the same garment" },
+                      { w: "المخزون", ex: "رصيد أقمشة مكدس شهوراً", wEn: "Inventory", exEn: "Fabric rolls sitting idle for months" },
+                      { w: "الحركة", ex: "الخياط يمد يده بعيداً لكل قطعة", wEn: "Motion", exEn: "Operator reaching far for each cut panel" },
+                      { w: "العيوب", ex: "إعادة خياطة أو إتلاف قطعة", wEn: "Defects", exEn: "Rework seams or scrapped garments" },
+                    ].map((row) => (
+                      <tr key={row.w}>
+                        <td className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                          {isAr ? row.w : row.wEn}
+                        </td>
+                        <td style={{ color: "var(--text-secondary)" }}>
+                          {isAr ? row.ex : row.exEn}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div>
+                <div className="mb-2 text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+                  {isAr ? "أهم أدواته المدمجة في النظام:" : "Key Lean Tools:"}
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {[
+                    { t: "5S", d: isAr ? "فرز، ترتيب، تنظيف، توحيد، انضباط" : "Sort, Set in order, Shine, Standardize, Sustain" },
+                    { t: "Kaizen", d: isAr ? "تحسين صغير مستمر يشارك فيه العمال" : "Continuous worker-led improvements" },
+                    { t: "Kanban", d: isAr ? "سحب الإنتاج حسب الاستهلاك الفعلي" : "Pull-based production by actual demand" },
+                    { t: "Just-in-Time", d: isAr ? "وصول الخامات لحظة الحاجة فقط" : "Materials arrive only when needed" },
+                    { t: "Value Stream Mapping", d: isAr ? "تتبع القطعة من القماش للشحن لكشف الانتظار" : "End-to-end flow map exposing wait time" },
+                    { t: "SMED", d: isAr ? "تقليل زمن تغيير الماكينة بين المقاسات" : "Fast changeover between styles/sizes" },
+                    { t: "Poka-yoke", d: isAr ? "حمايات تمنع تركيب القطعة مقلوبة" : "Error-proofing jigs and validations" },
+                    { t: isAr ? "الموازنة والتدفق" : "Line Balancing", d: isAr ? "توزيع العمل على الخط دون تكدس" : "Smooth flow with zero WIP pile-ups" },
+                  ].map((tool) => (
+                    <div
+                      key={tool.t}
+                      className="rounded-lg border p-2.5 text-[11px]"
+                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+                    >
+                      <span className="font-mono-kpi font-semibold" style={{ color: "var(--accent-ink)" }}>
+                        <bdi dir="ltr">{tool.t}</bdi>
+                      </span>
+                      <span className="ms-1.5" style={{ color: "var(--text-secondary)" }}>
+                        — {tool.d}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Operations Research */}
+            <div className="card-industrial flex flex-col justify-between space-y-5 p-5 sm:p-6">
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-base font-semibold" style={{ color: "var(--chart-2)" }}>
+                    {isAr ? "ثانياً: بحوث العمليات (Operations Research)" : "2. Operations Research (OR)"}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                    {isAr
+                      ? "علم قرار: عندما تكون أمام قيود (وقت، عمال، ماكينات، ميزانية) تريد أفضل نتيجة ممكنة بالأرقام."
+                      : "Decision science under real constraints (time, operators, machines, budget) for the mathematically optimal outcome."}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {[
+                    {
+                      title: isAr ? "البرمجة الخطية" : "Linear Programming",
+                      desc: isAr
+                        ? "تعظيم الربح وتقليل التكلفة: توزيع مقاسات القص على عرض القماش لتقليل الهالك."
+                        : "Optimize cutting size ratios across fabric width to minimize waste.",
+                    },
+                    {
+                      title: isAr ? "بحوث المخزون (EOQ)" : "Inventory Models (EOQ)",
+                      desc: isAr
+                        ? "متى نطلب وماذا نطلب لموازنة تكلفة التخزين مع تكلفة النقص."
+                        : "Balance holding cost against stockout risk.",
+                    },
+                    {
+                      title: isAr ? "نظرية الطوابير" : "Queuing Theory",
+                      desc: isAr
+                        ? "حساب عدد العمال والماكينات المطلوب دون انتظار طويل أو تكلفة زائدة."
+                        : "Right-size machines & operators with minimal wait time.",
+                    },
+                    {
+                      title: isAr ? "المحاكاة (Simulation)" : "Factory Simulation",
+                      desc: isAr
+                        ? "بناء نموذج حاسوبي للمصنع وتجربة القرارات عليه قبل تطبيقها."
+                        : "Test floor decisions digitally before touching live lines.",
+                    },
+                    {
+                      title: isAr ? "الجدولة (Scheduling)" : "Machine Scheduling",
+                      desc: isAr
+                        ? "ترتيب أوامر التشغيل على الماكينات لتقليل زمن التسليم والتأخر."
+                        : "Sequence orders across lines to cut lead time and delays.",
+                    },
+                    {
+                      title: isAr ? "التنبؤ و PERT/CPM" : "Forecasting & PERT/CPM",
+                      desc: isAr
+                        ? "تقدير الطلب وتخطيط المسار الحرج لمشروعات وأوامر التصدير."
+                        : "Demand forecasting and critical-path export planning.",
+                    },
+                  ].map((m) => (
+                    <div
+                      key={m.title}
+                      className="rounded-lg border p-3"
+                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
+                    >
+                      <div className="text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+                        {m.title}
+                      </div>
+                      <p className="mt-1 text-[11px] leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                        {m.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* 12-machine example */}
+                <div
+                  className="rounded-xl border p-4"
+                  style={{ backgroundColor: "var(--accent-soft)", borderColor: "var(--accent-border)" }}
+                >
+                  <div className="text-xs font-semibold" style={{ color: "var(--accent-ink)" }}>
+                    {isAr ? "مثال عملي: خط خياطة فيه 12 ماكينة" : "Practical Example: 12-Machine Sewing Line"}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                    {isAr
+                      ? "بحوث العمليات تحسب توزيع المهام الأمثل لموازنة الخط وتقليل وقت الانتظار، والتصنيع الرشيق يزيل الحركات والانتظار والهدر حول هذا التوزيع."
+                      : "OR computes the optimal task allocation to balance the 12-machine line, while Lean removes motion, waiting, and waste around it."}
+                  </p>
+                </div>
+              </div>
+
+              {/* Relationship summary */}
+              <div className="stitch-rule space-y-2 pt-4">
+                <div className="text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+                  {isAr ? "العلاقة بينهما:" : "How they work together:"}
+                </div>
+                <ul className="space-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+                  <li>• {isAr ? "الرشيق ثقافة وأسلوب عمل يومي يبدأ من العمال وأثره يظهر تدريجياً." : "Lean is a daily floor culture starting with operators."}</li>
+                  <li>• {isAr ? "بحوث العمليات أداة حسابية دقيقة تبدأ من البيانات وتعطي قراراً محدداً بالأرقام." : "OR is a data-driven mathematical engine giving exact numerical decisions."}</li>
+                  <li>• {isAr ? "الأفضل: استخدم الرشيق لإزالة الهدر الواضح، ثم بحوث العمليات لضبط الأرقام في القرارات المعقدة." : "Best together: Lean clears visible waste; OR optimizes complex constraints."}</li>
+                </ul>
+                <div className="pt-2">
+                  <Link href="/dashboard/lean-or" className="btn-brand inline-flex h-9 items-center gap-2 px-4 text-xs">
+                    {isAr ? "جرّب موديول التصنيع الرشيق وبحوث العمليات" : "Open Lean & OR Module"}
+                    <ArrowLeft className="icon-directional h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
