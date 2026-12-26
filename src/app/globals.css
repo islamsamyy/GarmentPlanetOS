@@ -1,0 +1,468 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Garment Planet OS Design System — three-layer token architecture
+   Primitive → Semantic → Component
+   ============================================================================ */
+
+:root {
+  color-scheme: dark;
+  /* Layer 1: Primitive Radius Scale (nested 4px system) */
+  --radius-sm: 0.375rem; /* 6px — badges, keycaps */
+  --radius-md: 0.5rem;   /* 8px — buttons, inputs, nav items */
+  --radius-lg: 0.625rem; /* 10px — inner cards */
+  --radius-xl: 0.75rem;  /* 12px — panels, dialogs */
+
+  /* Layer 1: Primitive Neutrals — Obsidian / Zinc Ramp */
+  --bg-canvas: #09090b;
+  --bg-surface: #111113;
+  --bg-elevated: #18181b;
+  --bg-hover: #222226;
+  --bg-glass: rgba(9, 9, 11, 0.84);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
+
+  /* Layer 2: Semantic Text Roles (3 crisp tiers, WCAG AA >= 4.5:1) */
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8e8e98;
+
+  /* Layer 2: Primary Action (high-contrast monochrome) */
+  --primary-bg: #fafafa;
+  --primary-hover: #e4e4e7;
+  --primary-fg: #09090b;
+
+  /* Layer 2: Brand Accent — Garment Planet Emerald */
+  --accent: #3ecf8e;
+  --accent-hover: #34b27b;
+  --accent-soft: rgba(62, 207, 142, 0.1);
+  --accent-border: rgba(62, 207, 142, 0.28);
+  --accent-contrast: #09090b;
+  --accent-ink: #3ecf8e;
+
+  /* Layer 2: Semantic Status Tokens (WCAG AA on dark) */
+  --success: #3ecf8e;
+  --success-ink: #3ecf8e;
+  --success-soft: rgba(62, 207, 142, 0.1);
+  --success-border: rgba(62, 207, 142, 0.26);
+
+  --danger: #f43f5e;
+  --danger-ink: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.1);
+  --danger-border: rgba(244, 63, 94, 0.28);
+
+  --warning: #f59e0b;
+  --warning-ink: #fbbf24;
+  --warning-soft: rgba(245, 158, 11, 0.1);
+  --warning-border: rgba(245, 158, 11, 0.28);
+
+  --info: #38bdf8;
+  --info-ink: #7dd3fc;
+  --info-soft: rgba(56, 189, 248, 0.1);
+  --info-border: rgba(56, 189, 248, 0.26);
+
+  --purple: #a78bfa;
+  --purple-ink: #c4b5fd;
+  --purple-soft: rgba(167, 139, 250, 0.1);
+  --purple-border: rgba(167, 139, 250, 0.26);
+
+  /* UI Compatibility Tokens */
+  --background: var(--bg-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --muted: var(--bg-elevated);
+  --muted-foreground: var(--text-muted);
+  --border: var(--border-subtle);
+  --ring: var(--accent);
+
+  /* Elevation (dark relies on surface steps & hairlines, not shadows) */
+  --shadow-sm: none;
+  --shadow-overlay: 0 20px 50px -12px rgba(0, 0, 0, 0.75);
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 320ms;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Type Scale Tokens (mapped to Tailwind: 3xl/5xl, 2xl, xl, base, sm, xs, [11px]) */
+  --fs-display: clamp(1.875rem, 3.2vw, 3rem);
+  --fs-h1: 1.5rem;
+  --fs-h2: 1.25rem;
+  --fs-h3: 0.9375rem;
+  --fs-body: 0.875rem;
+  --fs-sm: 0.75rem;
+  --fs-caption: 0.6875rem;
+  --fs-kpi: 1.5rem;
+  --lh-tight: 1.2;
+  --lh-arabic: 1.65;
+
+  /* Spacing & Layout Tokens */
+  --section-y: 3.5rem;
+  --section-y-lg: 4.5rem;
+  --container-max: 80rem;
+
+  /* Elevation / Z-Index Ramp */
+  --z-header: 30;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-tour: 70;
+
+  /* Data-Viz Tokens (1: emerald, 2: sky, 3: purple, 4: orange, 5: amber, 6: rose) */
+  --chart-1: #3ecf8e;
+  --chart-2: #38bdf8;
+  --chart-3: #a78bfa;
+  --chart-4: #fb923c;
+  --chart-5: #f5b800;
+  --chart-6: #f43f5e;
+  --viz-active: #f5b800;
+  --viz-baseline: #52525b;
+  --viz-loss: #f43f5e;
+}
+
+html.light {
+  color-scheme: light;
+  /* Layer 1: Primitive Neutrals — Daylight Ramp */
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --bg-hover: #e4e4e7;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --border-subtle: rgba(9, 9, 11, 0.08);
+  --border-strong: rgba(9, 9, 11, 0.16);
+
+  /* Layer 2: Semantic Text Roles (light, WCAG AA >= 4.5:1) */
+  --text-primary: #09090b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
+
+  /* Layer 2: Primary Action (stark black on white) */
+  --primary-bg: #09090b;
+  --primary-hover: #27272a;
+  --primary-fg: #fafafa;
+
+  /* Layer 2: Brand Accent — Garment Planet Emerald (#047857 >= 4.5:1 on light surfaces & with #ffffff) */
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: rgba(4, 120, 87, 0.08);
+  --accent-border: rgba(4, 120, 87, 0.26);
+  --accent-contrast: #ffffff;
+  --accent-ink: #047857;
+
+  /* Layer 2: Semantic Status Tokens (light) */
+  --success: #047857;
+  --success-ink: #047857;
+  --success-soft: rgba(4, 120, 87, 0.08);
+  --success-border: rgba(4, 120, 87, 0.26);
+
+  --danger: #e11d48;
+  --danger-ink: #be123c;
+  --danger-soft: rgba(225, 29, 72, 0.08);
+  --danger-border: rgba(225, 29, 72, 0.24);
+
+  --warning: #d97706;
+  --warning-ink: #b45309;
+  --warning-soft: rgba(217, 119, 6, 0.09);
+  --warning-border: rgba(217, 119, 6, 0.26);
+
+  --info: #0284c7;
+  --info-ink: #0369a1;
+  --info-soft: rgba(2, 132, 199, 0.08);
+  --info-border: rgba(2, 132, 199, 0.24);
+
+  --purple: #7c3aed;
+  --purple-ink: #6d28d9;
+  --purple-soft: rgba(124, 58, 237, 0.08);
+  --purple-border: rgba(124, 58, 237, 0.22);
+
+  --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --shadow-overlay: 0 20px 44px -12px rgba(9, 9, 11, 0.16);
+
+  /* Data-Viz Tokens (light theme) */
+  --chart-1: #047857;
+  --chart-2: #0284c7;
+  --chart-3: #7c3aed;
+  --chart-4: #ea580c;
+  --chart-5: #b45309;
+  --chart-6: #e11d48;
+  --viz-active: #d97706;
+  --viz-baseline: #a1a1aa;
+  --viz-loss: #e11d48;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-arabic), "IBM Plex Sans Arabic", var(--font-latin), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="en"] body {
+  font-family: var(--font-latin), "IBM Plex Sans", var(--font-arabic), "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+/* Never apply letter-spacing to Arabic script — preserves connected ligatures */
+html[dir="rtl"] *,
+html[lang="ar"] * {
+  letter-spacing: 0 !important;
+}
+
+.font-mono-kpi {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+/* Garment-specific restrained craft details */
+.stitch-rule {
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.factory-ticket {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  direction: ltr;
+  border: 1px dashed var(--border-strong);
+  background-color: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+}
+
+/* Density Layer: Office (comfortable) vs Factory Tablet (floor) */
+[data-density="floor"] {
+  font-size: 1.0625rem;
+}
+
+[data-density="floor"] :is(button, a, select, input[type="checkbox"], input[type="radio"], [role="button"], [role="tab"]) {
+  min-height: 48px;
+}
+
+[data-density="floor"] .floor-target {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+/* Accessible keyboard focus ring (Supabase Emerald) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   Layer 3: Component Classes (hairline surfaces + industrial controls)
+   ============================================================================ */
+
+.card-industrial {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 150ms var(--ease-ui), background-color 150ms var(--ease-ui);
+}
+
+.card-industrial-hover:hover {
+  border-color: var(--border-strong);
+}
+
+.card-glass {
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Primary CTA — high-contrast button */
+.btn-accent {
+  background-color: var(--primary-bg);
+  color: var(--primary-fg);
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color 140ms var(--ease-ui), opacity 140ms var(--ease-ui), transform 110ms var(--ease-ui);
+}
+
+.btn-accent:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-accent:active {
+  transform: scale(0.985);
+}
+
+.btn-accent:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Secondary / Outline Button */
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  transition: background-color 140ms var(--ease-ui), border-color 140ms var(--ease-ui), transform 110ms var(--ease-ui);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-elevated);
+}
+
+.btn-secondary:active {
+  transform: scale(0.985);
+}
+
+/* Brand Emerald Action Button */
+.btn-brand {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color 140ms var(--ease-ui), transform 110ms var(--ease-ui);
+}
+
+.btn-brand:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-brand:active {
+  transform: scale(0.985);
+}
+
+/* Inputs */
+.input-control {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  transition: border-color 140ms var(--ease-ui), background-color 140ms var(--ease-ui);
+}
+
+.input-control:hover {
+  border-color: var(--border-strong);
+}
+
+.input-control:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.label-control {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 0.375rem;
+}
+
+.badge-soft {
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent-border);
+}
+
+/* Studio Data Tables */
+.table-industrial {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.table-industrial thead {
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.table-industrial th {
+  padding: 0.625rem 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table-industrial tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 120ms var(--ease-ui);
+}
+
+.table-industrial tbody tr:last-child {
+  border-bottom: none;
+}
+
+.table-industrial tbody tr:hover {
+  background-color: var(--bg-elevated);
+}
+
+.table-industrial td {
+  padding: 0.75rem 1rem;
+  vertical-align: middle;
+}
+
+/* Directional icon helper for RTL */
+html[dir="rtl"] .icon-directional {
+  transform: scaleX(-1);
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--primary-bg);
+  color: var(--primary-fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

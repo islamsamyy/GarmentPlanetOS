@@ -1,0 +1,45 @@
+{
+  "name": "Garment Planet OS — نظام تشغيل مصانع الملابس (MES + ERP)",
+  "short_name": "Garment Planet",
+  "lang": "ar",
+  "dir": "rtl",
+  "description": "نظام تشغيل وإدارة مصانع الملابس الجاهزة: عزل لوط الصباغة، كفاءة الماركر، خطوط الحياكة SAM/SMV، فحص الجودة AQL وإعادة توزيع تكلفة المرفوض، التعبئة Ratio Pack، وهامش التصدير FOB/CM مع العمل أوفلاين.",
+  "start_url": "/dashboard/floor-terminal",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "any",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "مركز القيادة",
+      "short_name": "القيادة",
+      "url": "/dashboard",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "شاشة الأرضية",
+      "short_name": "الأرضية",
+      "url": "/dashboard/floor-terminal",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
