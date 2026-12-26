@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Download, FileBarChart2, Printer, Search } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { printHtmlDocument } from "@/lib/print";
 import { computeBundleEconomics } from "@/lib/factory-data";
 
 interface ReportDef {
@@ -79,7 +80,7 @@ export default function ReportsCenterPage() {
     let factoryName = "Garment Planet OS Factory";
     let logoHtml = "";
     try {
-      const raw = localStorage.getItem("stitchplant_factory_settings_v1");
+      const raw = localStorage.getItem("garmentplanet_factory_settings_v1");
       if (raw) {
         const s = JSON.parse(raw);
         if (s.factoryName) factoryName = s.factoryName;
@@ -142,9 +143,7 @@ export default function ReportsCenterPage() {
         .join("");
     }
 
-    const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) return;
-    win.document.write(`
+    printHtmlDocument(`
       <html dir="${isAr ? "rtl" : "ltr"}">
         <head>
           <title>${activeReport.code} - ${isAr ? activeReport.arTitle : activeReport.enTitle}</title>
@@ -173,11 +172,9 @@ export default function ReportsCenterPage() {
             <thead>${tableHeader}</thead>
             <tbody>${rowsHtml}</tbody>
           </table>
-          <script>window.onload=function(){window.print();}</script>
         </body>
       </html>
     `);
-    win.document.close();
   };
 
   return (
@@ -201,7 +198,7 @@ export default function ReportsCenterPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${activeReport.code.toLowerCase()}-stitchplant.csv`;
+    a.download = `${activeReport.code.toLowerCase()}-garmentplanet.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -210,7 +207,7 @@ export default function ReportsCenterPage() {
     let factoryName = "Garment Planet OS Factory";
     let logoHtml = "";
     try {
-      const raw = localStorage.getItem("stitchplant_factory_settings_v1");
+      const raw = localStorage.getItem("garmentplanet_factory_settings_v1");
       if (raw) {
         const s = JSON.parse(raw);
         if (s.factoryName) factoryName = s.factoryName;
@@ -273,9 +270,7 @@ export default function ReportsCenterPage() {
         .join("");
     }
 
-    const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) return;
-    win.document.write(`
+    printHtmlDocument(`
       <html dir="${isAr ? "rtl" : "ltr"}">
         <head>
           <title>${activeReport.code} - ${isAr ? activeReport.arTitle : activeReport.enTitle}</title>
@@ -304,11 +299,9 @@ export default function ReportsCenterPage() {
             <thead>${tableHeader}</thead>
             <tbody>${rowsHtml}</tbody>
           </table>
-          <script>window.onload=function(){window.print();}</script>
         </body>
       </html>
     `);
-    win.document.close();
   };
 
   return (
@@ -421,7 +414,7 @@ export default function ReportsCenterPage() {
     let factoryName = "Garment Planet OS Factory";
     let logoHtml = "";
     try {
-      const raw = localStorage.getItem("stitchplant_factory_settings_v1");
+      const raw = localStorage.getItem("garmentplanet_factory_settings_v1");
       if (raw) {
         const s = JSON.parse(raw);
         if (s.factoryName) factoryName = s.factoryName;
@@ -484,9 +477,7 @@ export default function ReportsCenterPage() {
         .join("");
     }
 
-    const win = window.open("", "_blank", "width=900,height=700");
-    if (!win) return;
-    win.document.write(`
+    printHtmlDocument(`
       <html dir="${isAr ? "rtl" : "ltr"}">
         <head>
           <title>${activeReport.code} - ${isAr ? activeReport.arTitle : activeReport.enTitle}</title>
@@ -515,11 +506,9 @@ export default function ReportsCenterPage() {
             <thead>${tableHeader}</thead>
             <tbody>${rowsHtml}</tbody>
           </table>
-          <script>window.onload=function(){window.print();}</script>
         </body>
       </html>
     `);
-    win.document.close();
   };
 
   return (

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CheckCircle2, Printer, QrCode, RefreshCw, Wifi, WifiOff } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { printHtmlDocument } from "@/lib/print";
 import { styleOperations } from "@/lib/factory-data";
 import { generateMutationId } from "@/lib/offline-queue";
 
@@ -43,9 +44,7 @@ export default function FloorTerminalPage() {
   };
 
   const handlePrintThermalTicket = () => {
-    const win = window.open("", "_blank", "width=340,height=260");
-    if (!win) return;
-    win.document.write(`
+    printHtmlDocument(`
       <html dir="rtl">
         <head><title>QR Ticket ${bundleCode}</title></head>
         <body style="font-family:monospace;padding:12px;text-align:center;border:2px dashed #000;margin:8px;">
@@ -53,13 +52,11 @@ export default function FloorTerminalPage() {
           <div style="margin:6px 0;font-size:16px;font-weight:900;">${bundleCode}</div>
           <div style="font-size:11px;">Line: ${lineCode} · Op: ${opCode} · Qty: ${completedQty} pcs</div>
           <div style="margin-top:8px;padding:6px;background:#000;color:#fff;font-size:10px;">
-            SP:BND:${bundleCode}:${opCode}:${completedQty}
+            GP:BND:${bundleCode}:${opCode}:${completedQty}
           </div>
-          <script>window.onload=function(){window.print();}</script>
         </body>
       </html>
     `);
-    win.document.close();
   };
 
   return (

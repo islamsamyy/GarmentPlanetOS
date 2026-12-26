@@ -29,6 +29,7 @@ import {
 } from "recharts";
 import { useApp } from "@/components/AppProvider";
 import { getTokenColor } from "@/lib/theme-tokens";
+import { printHtmlDocument } from "@/lib/print";
 
 interface OperatorDailyEntry {
   machine_code: string;
@@ -462,12 +463,7 @@ export default function OperatorCheckPage() {
       })
       .join("");
 
-    const win = window.open("", "_blank", "width=960,height=680");
-    if (!win) {
-      window.print();
-      return;
-    }
-    win.document.write(`
+    printHtmlDocument(`
       <html dir="${isAr ? "rtl" : "ltr"}">
         <head><title>${scope === "single" ? `${selected.machine_code} - ${selected.operator_name}` : "Garment Planet OS - Operators Report"}</title></head>
         <body style="font-family:system-ui,sans-serif;padding:24px;color:#0f172a;">
@@ -502,11 +498,9 @@ export default function OperatorCheckPage() {
             </thead>
             <tbody>${tableRowsHtml}</tbody>
           </table>
-          <script>setTimeout(function(){window.focus();window.print();},250);</script>
         </body>
       </html>
     `);
-    win.document.close();
   };
 
   const selectedGrade = computeGrade({
