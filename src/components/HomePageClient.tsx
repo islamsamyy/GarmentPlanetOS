@@ -42,14 +42,11 @@ const FactoryScene3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div
-        className="flex h-72 w-full items-center justify-center rounded-lg border text-xs sm:h-80"
-        style={{
-          backgroundColor: "var(--bg-elevated)",
-          borderColor: "var(--border-subtle)",
-          color: "var(--text-muted)",
-        }}
-      >
+      <div className="flex h-72 w-full items-center justify-center rounded-lg border text-xs sm:h-80" style={{
+        backgroundColor: "var(--bg-elevated)",
+        borderColor: "var(--border-subtle)",
+        color: "var(--text-muted)",
+      }}>
         جاري تحميل مخطط المصنع ثلاثي الأبعاد...
       </div>
     ),
@@ -61,14 +58,11 @@ const WorkflowLayers3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div
-        className="mx-auto my-8 flex h-72 max-w-7xl items-center justify-center rounded-xl border text-xs"
-        style={{
-          backgroundColor: "var(--bg-surface)",
-          borderColor: "var(--border-subtle)",
-          color: "var(--text-muted)",
-        }}
-      >
+      <div className="mx-auto my-8 flex h-72 max-w-7xl items-center justify-center rounded-xl border text-xs" style={{
+        backgroundColor: "var(--bg-surface)",
+        borderColor: "var(--border-subtle)",
+        color: "var(--text-muted)",
+      }}>
         جاري تحميل طبقات النظام...
       </div>
     ),
@@ -80,14 +74,11 @@ const ImplementationSteps3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div
-        className="mx-auto my-8 flex h-64 max-w-7xl items-center justify-center rounded-xl border text-xs"
-        style={{
-          backgroundColor: "var(--bg-surface)",
-          borderColor: "var(--border-subtle)",
-          color: "var(--text-muted)",
-        }}
-      >
+      <div className="mx-auto my-8 flex h-64 max-w-7xl items-center justify-center rounded-xl border text-xs" style={{
+        backgroundColor: "var(--bg-surface)",
+        borderColor: "var(--border-subtle)",
+        color: "var(--text-muted)",
+      }}>
         جاري تحميل خطوات التطبيق...
       </div>
     ),
@@ -99,14 +90,11 @@ const LeanOrDiagram3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div
-        className="flex h-72 w-full items-center justify-center rounded-xl border text-xs"
-        style={{
-          backgroundColor: "var(--bg-surface)",
-          borderColor: "var(--border-subtle)",
-          color: "var(--text-muted)",
-        }}
-      >
+      <div className="flex h-72 w-full items-center justify-center rounded-xl border text-xs" style={{
+        backgroundColor: "var(--bg-surface)",
+        borderColor: "var(--border-subtle)",
+        color: "var(--text-muted)",
+      }}>
         جاري تحميل مخطط التصنيع الرشيق وبحوث العمليات 3D...
       </div>
     ),
@@ -239,6 +227,215 @@ const COMPARISON_ROWS = [
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Reusable sub-components — shadcn/ui-inspired, design-system tokens only
+// ---------------------------------------------------------------------------
+
+function HeroBadge({ children }: { children: React.ReactNode }) {
+  return (
+    <span
+      className="factory-ticket inline-flex items-center gap-2 px-2.5 py-1 text-[11px] font-medium"
+      style={{
+        backgroundColor: "var(--accent-soft)",
+        borderColor: "var(--accent-border)",
+        color: "var(--accent-ink)",
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+function HeroTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h1 className="text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">{children}</h1>
+  );
+}
+
+function HeroLead({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="max-w-xl text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+      {children}
+    </p>
+  );
+}
+
+function HeroCtas({ isAr }: { isAr: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-3 pt-2">
+      <Link href="/signup" className="btn-brand flex h-11 items-center gap-2 whitespace-nowrap px-5 text-sm font-medium">
+        {isAr ? "إعداد مصنع جديد (أول مرة)" : "First-Time Factory Setup"}
+        <ArrowLeft className="icon-directional h-4 w-4" aria-hidden="true" />
+      </Link>
+      <Link href="/dashboard" className="btn-accent flex h-11 items-center gap-2 whitespace-nowrap px-5 text-sm font-medium">
+        {isAr ? "الدخول لمركز القيادة" : "Open Command Center"}
+        <ArrowLeft className="icon-directional h-4 w-4" aria-hidden="true" />
+      </Link>
+      <Link href="/guide" className="btn-secondary flex h-11 items-center gap-2 whitespace-nowrap px-5 text-sm font-medium">
+        <Fingerprint className="h-4 w-4" style={{ color: "var(--accent-ink)" }} aria-hidden="true" />
+        {isAr ? "دليل تشغيل المصنع (14 يوم)" : "14-Day Factory Guide"}
+      </Link>
+    </div>
+  );
+}
+
+function StationPill({ stage, isActive, onClick, isAr }: { stage: StationStepItem; isActive: boolean; onClick: () => void; isAr: boolean }) {
+  return (
+    <button
+      key={stage.code}
+      type="button"
+      onClick={onClick}
+      className="rounded-lg border py-2 font-mono-kpi text-xs font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97]"
+      style={{
+        backgroundColor: isActive ? "var(--primary-bg)" : "var(--bg-elevated)",
+        color: isActive ? "var(--primary-fg)" : "var(--text-primary)",
+        borderColor: isActive ? stage.tokenVar : "var(--border-subtle)",
+      }}
+    >
+      <bdi dir="ltr">{stage.code}</bdi>
+    </button>
+  );
+}
+
+function ActiveStageCard({ selected, isAr }: { selected: StationStepItem; isAr: boolean }) {
+  const SelectedIcon = selected.icon;
+  return (
+    <motion.div
+      key={selected.code}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.2 }}
+      className="mt-4 rounded-xl border p-4"
+      style={{ borderColor: selected.tokenVar, backgroundColor: "var(--bg-elevated)" }}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <SelectedIcon className="h-5 w-5" style={{ color: selected.tokenVar }} aria-hidden="true" />
+          <h2 className="text-sm font-semibold">
+            <bdi dir="ltr">{selected.code}</bdi> · {isAr ? selected.arTitle : selected.enTitle}
+          </h2>
+        </div>
+        <Link
+          href={selected.href}
+          className="btn-brand px-2.5 py-1 font-mono-kpi text-[11px] font-semibold whitespace-nowrap"
+        >
+          {isAr ? "افتح المرحلة" : "Open"}
+        </Link>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+        {isAr ? selected.arDesc : selected.enDesc}
+      </p>
+      <div className="mt-2 font-mono-kpi text-[11px] font-semibold" style={{ color: "var(--accent-ink)" }}>
+        <bdi dir="ltr">{isAr ? selected.metric : selected.metricEn}</bdi>
+      </div>
+    </motion.div>
+  );
+}
+
+function SectionHeader({ isAr, kicker, title, desc }: { isAr: boolean; kicker: string; title: string; desc: string }) {
+  return (
+    <div className="mb-8 text-center">
+      <span
+        className="factory-ticket inline-block px-2.5 py-1 text-[11px] font-medium"
+        style={{
+          backgroundColor: "var(--accent-soft)",
+          borderColor: "var(--accent-border)",
+          color: "var(--accent-ink)",
+        }}
+      >
+        {kicker}
+      </span>
+      <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">{title}</h2>
+      <p className="mx-auto mt-2 max-w-3xl text-xs leading-relaxed sm:text-sm" style={{ color: "var(--text-secondary)" }}>
+        {desc}
+      </p>
+    </div>
+  );
+}
+
+function ModuleCard({ icon: Icon, title, desc, href, isAr }: { icon: React.ComponentType<any>; title: string; desc: string; href: string; isAr: boolean }) {
+  return (
+    <Link
+      key={href}
+      href={href}
+      className="card-industrial card-industrial-hover flex flex-col justify-between p-5 group"
+    >
+      <div>
+        <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg" style={{
+          backgroundColor: "var(--accent-soft)",
+          borderColor: "var(--accent-border)",
+        }}>
+          <Icon className="h-5 w-5" style={{ color: "var(--accent-ink)" }} aria-hidden="true" />
+        </div>
+        <h3 className="mt-4 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
+          {title}
+        </h3>
+        <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+          {desc}
+        </p>
+      </div>
+      <div className="mt-4 font-mono-kpi text-[11px] font-medium" style={{ color: "var(--accent-ink)" }}>
+        {isAr ? "استكشف الموديول" : "Explore module"}
+        <ArrowLeft className="icon-directional h-3.5 w-3.5 ml-1" aria-hidden="true" />
+      </div>
+    </Link>
+  );
+}
+
+function FeatureCard({ title, desc, icon: Icon, colorVar = "var(--accent-ink)", isAr }: { title: string; desc: string; icon: React.ComponentType<any>; colorVar?: string; isAr: boolean }) {
+  return (
+    <div className="rounded-lg border p-3" style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}>
+      <div className="flex items-start gap-2">
+        <Icon className="h-4 w-4 shrink-0" style={{ color: colorVar }} aria-hidden="true" />
+        <div className="text-xs font-semibold leading-tight" style={{ color: "var(--text-primary)" }}>
+          {title}
+        </div>
+      </div>
+      <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+        {desc}
+      </p>
+    </div>
+  );
+}
+
+function FAQItem({ faq, isAr }: { faq: { qAr: string; qEn: string; aAr: string; aEn: string }; isAr: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details
+      className="card-industrial group p-4"
+      onToggle={() => setOpen(!open)}
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold">
+        <span style={{ color: open ? "var(--accent-ink)" : "var(--text-primary)" }}>
+          {isAr ? faq.qAr : faq.qEn}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          style={{ color: "var(--text-muted)" }}
+          aria-hidden="true"
+        />
+      </summary>
+      <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+        {isAr ? faq.aAr : faq.aEn}
+      </p>
+    </details>
+  );
+}
+
+function RoleCard({ role, task }: { role: string; task: string }) {
+  return (
+    <div className="card-industrial p-4 group">
+      <div className="text-xs font-semibold" style={{ color: "var(--accent-ink)" }}>
+        {role}
+      </div>
+      <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+        {task}
+      </p>
+    </div>
+  );
+}
+
 export function HomePageClient() {
   const { locale, toggleLocale, theme, toggleTheme } = useApp();
   const isAr = locale === "ar";
@@ -254,6 +451,11 @@ export function HomePageClient() {
       className="min-h-screen overflow-x-clip"
       style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}
     >
+      {/* Skip link (accessibility) */}
+      <a href="#main-content" className="skip-link">
+        {isAr ? "انتقل إلى المحتوى الرئيسي" : "Skip to main content"}
+      </a>
+
       {/* Top Navbar */}
       <header className="card-glass sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2.5 sm:px-4 lg:px-8">
@@ -425,11 +627,12 @@ export function HomePageClient() {
       </Drawer>
 
       <main id="main-content">
-        {/* Hero Section */}
+        {/* ====================== HERO SECTION ====================== */}
         <section
           className="relative overflow-hidden border-b px-4 py-14 lg:px-8 lg:py-20"
           style={{ borderColor: "var(--border-subtle)" }}
         >
+          {/* Background factory image — safe zone behind gradient */}
           <Image
             src="/images/factory-sewing-floor.jpg"
             alt=""
@@ -447,25 +650,18 @@ export function HomePageClient() {
             }}
           />
           <div className="relative mx-auto max-w-7xl">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12">
               <motion.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35 }}
                 className="space-y-5"
               >
-                <span
-                  className="factory-ticket inline-flex items-center gap-2 px-2.5 py-1 text-[11px] font-medium"
-                  style={{
-                    backgroundColor: "var(--accent-soft)",
-                    borderColor: "var(--accent-border)",
-                    color: "var(--accent-ink)",
-                  }}
-                >
+                <HeroBadge>
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   {isAr ? "نظام إدارة مصانع الملابس الجاهزة (MES + ERP)" : "Purpose-Built Garment MES + ERP"}
-                </span>
-                <h1 className="text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">
+                </HeroBadge>
+                <HeroTitle>
                   {isAr ? (
                     <>
                       تحكم في <span style={{ color: "var(--accent-ink)" }}>كل جنيه وكل متر</span> داخل مصنعك من القماش حتى التصدير
@@ -475,27 +671,13 @@ export function HomePageClient() {
                       Control <span style={{ color: "var(--accent-ink)" }}>every meter, minute, and margin</span> on your factory floor
                     </>
                   )}
-                </h1>
-                <p className="max-w-xl text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                </HeroTitle>
+                <HeroLead>
                   {isAr
                     ? "منظومة تشغيل وإدارة مصانع الملابس الجاهزة: تربط مخزن الأقمشة بلوط الصباغة، كفاءة الماركر، 80 ماكينة حياكة بالبصمة، فحص الجودة AQL وإعادة توزيع تكلفة الهالك آلياً، مع المحاسبة العامة وإدارة العملاء."
                     : "End-to-end Garment MES & ERP: Shade-Lot isolation, marker utilization, 80-machine biometric & SAM tracking, automatic reject cost redistribution, general ledger accounting, and apparel CRM."}
-                </p>
-
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link href="/signup" className="btn-brand flex h-10 items-center gap-2 whitespace-nowrap px-5 text-sm">
-                    {isAr ? "إعداد مصنع جديد (أول مرة)" : "First-Time Factory Setup"}
-                    <ArrowLeft className="icon-directional h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link href="/dashboard" className="btn-accent flex h-10 items-center gap-2 whitespace-nowrap px-5 text-sm">
-                    {isAr ? "الدخول لمركز القيادة" : "Open Command Center"}
-                    <ArrowLeft className="icon-directional h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link href="/guide" className="btn-secondary flex h-10 items-center gap-2 whitespace-nowrap px-5 text-sm">
-                    <Fingerprint className="h-4 w-4" style={{ color: "var(--accent-ink)" }} aria-hidden="true" />
-                    {isAr ? "دليل تشغيل المصنع (14 يوم)" : "14-Day Factory Guide"}
-                  </Link>
-                </div>
+                </HeroLead>
+                <HeroCtas isAr={isAr} />
               </motion.div>
 
               {/* Interactive Three.js 3D Top-Down Factory Floorplan */}
@@ -511,63 +693,24 @@ export function HomePageClient() {
                     </span>
                   </div>
 
-                  {/* Live Three.js WebGL Top-Down Floorplan */}
                   <FactoryScene3D activeStage={activeStage} onSelectStage={setActiveStage} />
 
                   {/* Stage Selector Pills */}
-                  <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                    {STAGES_3D.map((stage, idx) => {
-                      const isActive = idx === activeStage;
-                      return (
-                        <button
-                          key={stage.code}
-                          type="button"
-                          onClick={() => setActiveStage(idx)}
-                          className="rounded-lg border py-1.5 font-mono-kpi text-xs font-semibold transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.98]"
-                          style={{
-                            backgroundColor: isActive ? "var(--primary-bg)" : "var(--bg-elevated)",
-                            color: isActive ? "var(--primary-fg)" : "var(--text-primary)",
-                            borderColor: isActive ? stage.tokenVar : "var(--border-subtle)",
-                          }}
-                        >
-                          <bdi dir="ltr">{stage.code}</bdi>
-                        </button>
-                      );
-                    })}
+                  <div className="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {STAGES_3D.map((stage, idx) => (
+                      <StationPill
+                        key={stage.code}
+                        stage={stage}
+                        isActive={idx === activeStage}
+                        onClick={() => setActiveStage(idx)}
+                        isAr={isAr}
+                      />
+                    ))}
                   </div>
 
                   {/* Animated Active Stage Card */}
                   <AnimatePresence mode="wait">
-                    <motion.div
-                      key={selected.code}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.2 }}
-                      className="mt-4 rounded-xl border p-4"
-                      style={{ borderColor: selected.tokenVar, backgroundColor: "var(--bg-elevated)" }}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <SelectedIcon className="h-5 w-5" style={{ color: selected.tokenVar }} aria-hidden="true" />
-                          <h2 className="text-sm font-semibold">
-                            <bdi dir="ltr">{selected.code}</bdi> · {isAr ? selected.arTitle : selected.enTitle}
-                          </h2>
-                        </div>
-                        <Link
-                          href={selected.href}
-                          className="btn-brand px-2.5 py-1 font-mono-kpi text-[11px] font-semibold whitespace-nowrap"
-                        >
-                          {isAr ? "افتح المرحلة" : "Open"}
-                        </Link>
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                        {isAr ? selected.arDesc : selected.enDesc}
-                      </p>
-                      <div className="mt-2 font-mono-kpi text-[11px] font-semibold" style={{ color: "var(--accent-ink)" }}>
-                        <bdi dir="ltr">{isAr ? selected.metric : selected.metricEn}</bdi>
-                      </div>
-                    </motion.div>
+                    <ActiveStageCard selected={selected} isAr={isAr} />
                   </AnimatePresence>
                 </div>
               </div>
@@ -575,48 +718,34 @@ export function HomePageClient() {
           </div>
         </section>
 
-        {/* Scroll-Driven Slideshow (Scroll-Scrubbed Carousel) */}
+        {/* ====================== SCROLL-DRIVEN SLIDESHOW ====================== */}
         <ScrollDrivenSlideshow isAr={isAr} />
 
-        {/* Interactive 3D Multi-Layer System Workflow (L1 -> L6) */}
+        {/* ====================== 3D WORKFLOW LAYERS ====================== */}
         <div id="layers" className="stitch-rule">
           <WorkflowLayers3D isAr={isAr} />
         </div>
 
-        {/* Interactive 3D 14-Day Implementation Steps */}
+        {/* ====================== 3D IMPLEMENTATION STEPS ====================== */}
         <div className="stitch-rule">
           <ImplementationSteps3D isAr={isAr} />
         </div>
 
-        {/* Interactive 3D Lean + Operations Research Flow */}
+        {/* ====================== 3D LEAN + OR DIAGRAM ====================== */}
         <section id="lean-or-3d" className="stitch-rule mx-auto max-w-7xl px-4 py-12 lg:px-8">
           <LeanOrDiagram3D isAr={isAr} />
         </section>
 
-        {/* Lean Manufacturing + Operations Research Section */}
+        {/* ====================== LEAN MANUFACTURING + OR ====================== */}
         <section id="lean-or" className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
-          <div className="mb-8 text-center">
-            <span
-              className="factory-ticket inline-block px-2.5 py-1 text-[11px] font-medium"
-              style={{
-                backgroundColor: "var(--accent-soft)",
-                borderColor: "var(--accent-border)",
-                color: "var(--accent-ink)",
-              }}
-            >
-              {isAr ? "لماذا Garment Planet OS مختلف؟" : "Why Garment Planet OS is different"}
-            </span>
-            <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">
-              {isAr
-                ? "مبني على التصنيع الرشيق (Lean) وبحوث العمليات (OR)"
-                : "Built on Lean Manufacturing & Operations Research (OR)"}
-            </h2>
-            <p className="mx-auto mt-2 max-w-3xl text-xs leading-relaxed sm:text-sm" style={{ color: "var(--text-secondary)" }}>
-              {isAr
-                ? "الخلاصة: التصنيع الرشيق فلسفة تقتل الهدر على أرض المصنع، وبحوث العمليات علم يحوّل قرارات المصنع إلى أرقام وأفضل حل ممكن. الأول يقول لك «ماذا نصلح»، والثاني يقول لك «بكم وبأي ترتيب»."
-                : "Lean Manufacturing eliminates floor waste, while Operations Research turns factory constraints into exact numerical decisions. Lean tells you what to fix; OR tells you how much and in what order."}
-            </p>
-          </div>
+          <SectionHeader
+            isAr={isAr}
+            kicker={isAr ? "لماذا Garment Planet OS مختلف؟" : "Why Garment Planet OS is different"}
+            title={isAr ? "مبني على التصنيع الرشيق (Lean) وبحوث العمليات (OR)" : "Built on Lean Manufacturing & Operations Research (OR)"}
+            desc={isAr
+              ? "الخلاصة: التصنيع الرشيق فلسفة تقتل الهدر على أرض المصنع، وبحوث العمليات علم يحوّل قرارات المصنع إلى أرقام وأفضل حل ممكن. الأول يقول لك «ماذا نصلح»، والثاني يقول لك «بكم وبأي ترتيب»."
+              : "Lean Manufacturing eliminates floor waste, while Operations Research turns factory constraints into exact numerical decisions. Lean tells you what to fix; OR tells you how much and in what order."}
+          />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             {/* Lean Manufacturing */}
@@ -678,18 +807,14 @@ export function HomePageClient() {
                     { t: "Poka-yoke", d: isAr ? "حمايات تمنع تركيب القطعة مقلوبة" : "Error-proofing jigs and validations" },
                     { t: isAr ? "الموازنة والتدفق" : "Line Balancing", d: isAr ? "توزيع العمل على الخط دون تكدس" : "Smooth flow with zero WIP pile-ups" },
                   ].map((tool) => (
-                    <div
+                    <FeatureCard
                       key={tool.t}
-                      className="rounded-lg border p-2.5 text-[11px]"
-                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-                    >
-                      <span className="font-mono-kpi font-semibold" style={{ color: "var(--accent-ink)" }}>
-                        <bdi dir="ltr">{tool.t}</bdi>
-                      </span>
-                      <span className="ms-1.5" style={{ color: "var(--text-secondary)" }}>
-                        — {tool.d}
-                      </span>
-                    </div>
+                      title={tool.t}
+                      desc={tool.d}
+                      icon={Layers}
+                      colorVar="var(--accent-ink)"
+                      isAr={isAr}
+                    />
                   ))}
                 </div>
               </div>
@@ -713,57 +838,40 @@ export function HomePageClient() {
                   {[
                     {
                       title: isAr ? "البرمجة الخطية" : "Linear Programming",
-                      desc: isAr
-                        ? "تعظيم الربح وتقليل التكلفة: توزيع مقاسات القص على عرض القماش لتقليل الهالك."
-                        : "Optimize cutting size ratios across fabric width to minimize waste.",
+                      desc: isAr ? "تعظيم الربح وتقليل التكلفة: توزيع مقاسات القص على عرض القماش لتقليل الهالك." : "Optimize cutting size ratios across fabric width to minimize waste.",
                     },
                     {
                       title: isAr ? "بحوث المخزون (EOQ)" : "Inventory Models (EOQ)",
-                      desc: isAr
-                        ? "متى نطلب وماذا نطلب لموازنة تكلفة التخزين مع تكلفة النقص."
-                        : "Balance holding cost against stockout risk.",
+                      desc: isAr ? "متى نطلب وماذا نطلب لموازنة تكلفة التخزين مع تكلفة النقص." : "Balance holding cost against stockout risk.",
                     },
                     {
                       title: isAr ? "نظرية الطوابير" : "Queuing Theory",
-                      desc: isAr
-                        ? "حساب عدد العمال والماكينات المطلوب دون انتظار طويل أو تكلفة زائدة."
-                        : "Right-size machines & operators with minimal wait time.",
+                      desc: isAr ? "حساب عدد العمال والماكينات المطلوب دون انتظار طويل أو تكلفة زائدة." : "Right-size machines & operators with minimal wait time.",
                     },
                     {
                       title: isAr ? "المحاكاة (Simulation)" : "Factory Simulation",
-                      desc: isAr
-                        ? "بناء نموذج حاسوبي للمصنع وتجربة القرارات عليه قبل تطبيقها."
-                        : "Test floor decisions digitally before touching live lines.",
+                      desc: isAr ? "بناء نموذج حاسوبي للمصنع وتجربة القرارات عليه قبل تطبيقها." : "Test floor decisions digitally before touching live lines.",
                     },
                     {
                       title: isAr ? "الجدولة (Scheduling)" : "Machine Scheduling",
-                      desc: isAr
-                        ? "ترتيب أوامر التشغيل على الماكينات لتقليل زمن التسليم والتأخر."
-                        : "Sequence orders across lines to cut lead time and delays.",
+                      desc: isAr ? "ترتيب أوامر التشغيل على الماكينات لتقليل زمن التسليم والتأخر." : "Sequence orders across lines to cut lead time and delays.",
                     },
                     {
                       title: isAr ? "التنبؤ و PERT/CPM" : "Forecasting & PERT/CPM",
-                      desc: isAr
-                        ? "تقدير الطلب وتخطيط المسار الحرج لمشروعات وأوامر التصدير."
-                        : "Demand forecasting and critical-path export planning.",
+                      desc: isAr ? "تقدير الطلب وتخطيط المسار الحرج لمشروعات وأوامر التصدير." : "Demand forecasting and critical-path export planning.",
                     },
                   ].map((m) => (
-                    <div
+                    <FeatureCard
                       key={m.title}
-                      className="rounded-lg border p-3"
-                      style={{ backgroundColor: "var(--bg-elevated)", borderColor: "var(--border-subtle)" }}
-                    >
-                      <div className="text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
-                        {m.title}
-                      </div>
-                      <p className="mt-1 text-[11px] leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                        {m.desc}
-                      </p>
-                    </div>
+                      title={m.title}
+                      desc={m.desc}
+                      icon={Calculator}
+                      colorVar="var(--chart-2)"
+                      isAr={isAr}
+                    />
                   ))}
                 </div>
 
-                {/* 12-machine example */}
                 <div
                   className="rounded-xl border p-4"
                   style={{ backgroundColor: "var(--accent-soft)", borderColor: "var(--accent-border)" }}
@@ -777,49 +885,39 @@ export function HomePageClient() {
                       : "OR computes the optimal task allocation to balance the 12-machine line, while Lean removes motion, waiting, and waste around it."}
                   </p>
                 </div>
-              </div>
 
-              {/* Relationship summary */}
-              <div className="stitch-rule space-y-2 pt-4">
-                <div className="text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
-                  {isAr ? "العلاقة بينهما:" : "How they work together:"}
-                </div>
-                <ul className="space-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
-                  <li>• {isAr ? "الرشيق ثقافة وأسلوب عمل يومي يبدأ من العمال وأثره يظهر تدريجياً." : "Lean is a daily floor culture starting with operators."}</li>
-                  <li>• {isAr ? "بحوث العمليات أداة حسابية دقيقة تبدأ من البيانات وتعطي قراراً محدداً بالأرقام." : "OR is a data-driven mathematical engine giving exact numerical decisions."}</li>
-                  <li>• {isAr ? "الأفضل: استخدم الرشيق لإزالة الهدر الواضح، ثم بحوث العمليات لضبط الأرقام في القرارات المعقدة." : "Best together: Lean clears visible waste; OR optimizes complex constraints."}</li>
-                </ul>
-                <div className="pt-2">
-                  <Link href="/dashboard/lean-or" className="btn-brand inline-flex h-9 items-center gap-2 px-4 text-xs">
-                    {isAr ? "جرّب موديول التصنيع الرشيق وبحوث العمليات" : "Open Lean & OR Module"}
-                    <ArrowLeft className="icon-directional h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                <div className="stitch-rule space-y-2 pt-4">
+                  <div className="text-xs font-semibold" style={{ color: "var(--text-primary)" }}>
+                    {isAr ? "العلاقة بينهما:" : "How they work together:"}
+                  </div>
+                  <ul className="space-y-1 text-xs" style={{ color: "var(--text-secondary)" }}>
+                    <li>• {isAr ? "الرشيق ثقافة وأسلوب عمل يومي يبدأ من العمال وأثره يظهر تدريجياً." : "Lean is a daily floor culture starting with operators."}</li>
+                    <li>• {isAr ? "بحوث العمليات أداة حسابية دقيقة تبدأ من البيانات وتعطي قراراً محدداً بالأرقام." : "OR is a data-driven mathematical engine giving exact numerical decisions."}</li>
+                    <li>• {isAr ? "الأفضل: استخدم الرشيق لإزالة الهدر الواضح، ثم بحوث العمليات لضبط الأرقام في القرارات المعقدة." : "Best together: Lean clears visible waste; OR optimizes complex constraints."}</li>
+                  </ul>
+                  <div className="pt-2">
+                    <Link href="/dashboard/lean-or" className="btn-brand inline-flex h-9 items-center gap-2 px-4 text-xs font-medium">
+                      {isAr ? "جرّب موديول التصنيع الرشيق وبحوث العمليات" : "Open Lean & OR Module"}
+                      <ArrowLeft className="icon-directional h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Showcase / portfolio gallery */}
+        {/* ====================== SHOWCASE GALLERY ====================== */}
         <ShowcaseGallery isAr={isAr} />
 
-        {/* Unified 6-Station Stepper (accessible tabs + readable grid, no scroll-jacking) */}
+        {/* ====================== 6-STATION STEPPER ====================== */}
         <section className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
-          <div className="mb-8 text-center">
-            <span
-              className="factory-ticket inline-block px-2.5 py-1 text-[11px] font-medium"
-              style={{
-                backgroundColor: "var(--accent-soft)",
-                borderColor: "var(--accent-border)",
-                color: "var(--accent-ink)",
-              }}
-            >
-              {isAr ? "المراحل الستة داخل المصنع" : "6-station factory architecture"}
-            </span>
-            <h2 className="mt-3 text-2xl font-semibold">
-              {isAr ? "تصفح المراحل الستة بالتشغيل التفاعلي" : "Explore the 6-station architecture"}
-            </h2>
-          </div>
+          <SectionHeader
+            isAr={isAr}
+            kicker={isAr ? "المراحل الستة داخل المصنع" : "6-station factory architecture"}
+            title={isAr ? "تصفح المراحل الستة بالتشغيل التفاعلي" : "Explore the 6-station architecture"}
+            desc=""
+          />
 
           <StationStepper
             steps={STAGES_3D}
@@ -830,35 +928,27 @@ export function HomePageClient() {
           />
         </section>
 
-        {/* Enterprise ERP Modules */}
+        {/* ====================== ENTERPRISE ERP MODULES ====================== */}
         <section id="modules" className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
-          <div className="mb-8 text-center">
-            <h2 className="text-2xl font-semibold">
-              {isAr ? "منظومة ERP متكاملة تغنيك عن أودو وأي نظام آخر" : "Complete enterprise ERP built for apparel"}
-            </h2>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-              {isAr
-                ? "كل موديول مربوط لحظياً بدفتر التكاليف بدون تكرار بيانات أو إدخال يدوي"
-                : "Every module feeds the same zero-drift financial & operational ledger."}
-            </p>
-          </div>
+          <SectionHeader
+            isAr={isAr}
+            kicker=""
+            title={isAr ? "منظومة ERP متكاملة تغنيك عن أودو وأي نظام آخر" : "Complete enterprise ERP built for apparel"}
+            desc={isAr ? "كل موديول مربوط لحظياً بدفتر التكاليف بدون تكرار بيانات أو إدخال يدوي" : "Every module feeds the same zero-drift financial & operational ledger."}
+          />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
                 icon: Cpu,
                 title: isAr ? "التصنيع الرشيق وبحوث العمليات (Lean + OR)" : "Lean & Operations Research (OR)",
-                desc: isAr
-                  ? "موازنة خطوط الإنتاج آلياً لأي عدد ماكينات، تنبيهات Andon وسقف WIP، ومحاكي تقليل هالك القص."
-                  : "Dynamic line balancing for any machine scale, Kanban WIP/Andon alerts & cutting stock optimizer.",
+                desc: isAr ? "موازنة خطوط الإنتاج آلياً لأي عدد ماكينات، تنبيهات Andon وسقف WIP، ومحاكي تقليل هالك القص." : "Dynamic line balancing for any machine scale, Kanban WIP/Andon alerts & cutting stock optimizer.",
                 href: "/dashboard/lean-or",
               },
               {
                 icon: Fingerprint,
                 title: isAr ? "إدارة العمال والبصمة (3 ضغطات)" : "Scalable Operator & Biometric Log",
-                desc: isAr
-                  ? "فصل كامل بين بصمة الحضور والانصراف وتقفيل الإنتاج آخر اليوم بواجهة لمس مبسطة لأي عدد عمال."
-                  : "Strict separation of biometric attendance and 3-tap end-of-shift QC/output logging.",
+                desc: isAr ? "فصل كامل بين بصمة الحضور والانصراف وتقفيل الإنتاج آخر اليوم بواجهة لمس مبسطة لأي عدد عمال." : "Strict separation of biometric attendance and 3-tap end-of-shift QC/output logging.",
                 href: "/dashboard/operator-check",
               },
               {
@@ -885,31 +975,13 @@ export function HomePageClient() {
                 desc: isAr ? "رفع اللوجو، تخصيص الأقسام، عدد العمال والماكينات، وأهداف كل مرحلة." : "Custom logo, departments, worker/machine scale, per-stage KPIs & biometric config.",
                 href: "/dashboard/settings",
               },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  className="card-industrial card-industrial-hover flex flex-col justify-between p-5"
-                >
-                  <div>
-                    <Icon className="h-5 w-5" style={{ color: "var(--accent-ink)" }} aria-hidden="true" />
-                    <h3 className="mt-3 text-sm font-semibold">{card.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                      {card.desc}
-                    </p>
-                  </div>
-                  <div className="mt-4 font-mono-kpi text-[11px] font-medium" style={{ color: "var(--accent-ink)" }}>
-                    {isAr ? "استكشف الموديول" : "Explore module"}
-                  </div>
-                </Link>
-              );
-            })}
+            ].map((card) => (
+              <ModuleCard key={card.href} icon={card.icon} title={card.title} desc={card.desc} href={card.href} isAr={isAr} />
+            ))}
           </div>
         </section>
 
-        {/* Real Industrial Factory Photography Gallery */}
+        {/* ====================== FACTORY PHOTOGRAPHY GALLERY ====================== */}
         <section className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
           <div className="mb-6 text-center">
             <h2 className="text-2xl font-semibold">
@@ -917,7 +989,7 @@ export function HomePageClient() {
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className="card-industrial overflow-hidden">
+            <div className="card-industrial overflow-hidden group">
               <div className="relative h-64 w-full">
                 <Image
                   src="/images/factory-fabric-cutting.jpg"
@@ -928,11 +1000,11 @@ export function HomePageClient() {
                   }
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
               <div className="p-4">
-                <div className="text-sm font-semibold">
+                <div className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
                   {isAr ? "01–02 · مخزن الأقمشة بالـ QR وغرفة القص" : "01–02 · QR Fabric Warehouse & Cutting Room"}
                 </div>
                 <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
@@ -942,7 +1014,7 @@ export function HomePageClient() {
                 </p>
               </div>
             </div>
-            <div className="card-industrial overflow-hidden">
+            <div className="card-industrial overflow-hidden group">
               <div className="relative h-64 w-full">
                 <Image
                   src="/images/factory-sewing-floor.jpg"
@@ -953,11 +1025,11 @@ export function HomePageClient() {
                   }
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
               <div className="p-4">
-                <div className="text-sm font-semibold">
+                <div className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
                   {isAr ? "03–06 · صالة الماكينات الذكية وتتبع الجودة" : "03–06 · Smart Sewing Floor & Quality Control"}
                 </div>
                 <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
@@ -974,18 +1046,16 @@ export function HomePageClient() {
 
         <QrFlow isAr={isAr} />
 
-        {/* Operational Team & 2-Week Rollout Plan */}
+        {/* ====================== OPERATIONAL TEAM & ROLLOUT ====================== */}
         <section className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
-          <div className="mb-8 text-center">
-            <h2 className="text-2xl font-semibold">
-              {isAr ? "فريق التشغيل وخطة التدريب في أسبوعين فقط" : "4-role operating team & 2-week rollout"}
-            </h2>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-              {isAr
-                ? "بنية بسيطة تتيح لأي مصنع الانتقال الكامل للنظام بدون تعطيل الإنتاج"
-                : "Designed for zero-friction onboarding without halting factory production"}
-            </p>
-          </div>
+          <SectionHeader
+            isAr={isAr}
+            kicker={isAr ? "فريق التشغيل وخطة التدريب" : "Operating team & rollout"}
+            title={isAr ? "فريق تشغيل بأربع أدوار وخطة تدريب في أسبوعين" : "4-role operating team & 2-week rollout"}
+            desc={isAr
+              ? "بنية بسيطة تتيح لأي مصنع الانتقال الكامل للنظام بدون تعطيل الإنتاج"
+              : "Designed for zero-friction onboarding without halting factory production"}
+          />
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {[
@@ -1006,14 +1076,7 @@ export function HomePageClient() {
                 task: isAr ? "مراجعة حضور البصمة، أجور القطعة، وقفل هامش التصدير." : "Reviews biometric attendance, piece-rate payroll & export margin.",
               },
             ].map((item) => (
-              <div key={item.role} className="card-industrial p-4">
-                <div className="text-xs font-semibold" style={{ color: "var(--accent-ink)" }}>
-                  {item.role}
-                </div>
-                <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                  {item.task}
-                </p>
-              </div>
+              <RoleCard key={item.role} role={item.role} task={item.task} />
             ))}
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -1033,7 +1096,7 @@ export function HomePageClient() {
           </div>
         </section>
 
-        {/* Comparison Table: Garment Planet OS vs Odoo */}
+        {/* ====================== COMPARISON TABLE ====================== */}
         <section
           className="border-t px-4 py-14 lg:px-8"
           style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-surface)" }}
@@ -1080,72 +1143,80 @@ export function HomePageClient() {
           </div>
         </section>
 
-        {/* Visible Accessible FAQ Section */}
+        {/* ====================== FAQ SECTION ====================== */}
         <section id="faq" className="stitch-rule mx-auto max-w-4xl px-4 py-14 lg:px-8">
-          <div className="mb-8 text-center">
-            <h2 className="text-2xl font-semibold">
-              {isAr ? "الأسئلة الشائعة حول تشغيل النظام في مصانع الملابس" : "Frequently Asked Questions"}
-            </h2>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-              {isAr
-                ? "إجابات مباشرة حول عزل اللوطات، العمل أوفلاين، وحساب التكلفة الحقيقية"
-                : "Direct answers on shade-lot isolation, offline PWA, and true garment costing"}
-            </p>
-          </div>
+          <SectionHeader
+            isAr={isAr}
+            kicker={isAr ? "الأسئلة الشائعة" : "Frequently Asked Questions"}
+            title={isAr ? "الأسئلة الشائعة حول تشغيل النظام في مصانع الملابس" : "Frequently Asked Questions"}
+            desc={isAr ? "إجابات مباشرة حول عزل اللوطات، العمل أوفلاين، وحساب التكلفة الحقيقية" : "Direct answers on shade-lot isolation, offline PWA, and true garment costing"}
+          />
+
           <div className="space-y-3">
             {HOME_FAQS.map((faq) => (
-              <details
-                key={faq.qAr}
-                className="card-industrial group p-4"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold">
-                  <span>{isAr ? faq.qAr : faq.qEn}</span>
-                  <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" style={{ color: "var(--text-muted)" }} aria-hidden="true" />
-                </summary>
-                <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                  {isAr ? faq.aAr : faq.aEn}
-                </p>
-              </details>
+              <FAQItem key={faq.qAr} faq={faq} isAr={isAr} />
             ))}
           </div>
         </section>
-      </main>
 
-      {/* Semantic Footer */}
-      <footer
-        className="border-t px-4 py-8 lg:px-8"
-        style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-surface)" }}
-      >
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="flex items-center gap-3">
-            <BrandLogo
-              size={24}
-              variant="lockup"
-              descriptor={isAr ? "نظام تشغيل وإدارة مصانع الملابس الجاهزة" : "Garment Factory MES + ERP"}
-            />
+        {/* ====================== FOOTER ====================== */}
+        <footer
+          className="border-t px-4 py-10 lg:px-8"
+          style={{ borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-surface)" }}
+        >
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 sm:flex-row sm:items-start">
+            <div className="flex items-center gap-3">
+              <BrandLogo
+                size={24}
+                variant="lockup"
+                descriptor={isAr ? "نظام تشغيل وإدارة مصانع الملابس الجاهزة" : "Garment Factory MES + ERP"}
+              />
+            </div>
+            <nav aria-label={isAr ? "روابط التذييل" : "Footer links"} className="flex flex-wrap items-center justify-center gap-4 text-xs sm:gap-6 lg:gap-8" style={{ color: "var(--text-secondary)" }}>
+              <Link href="/guide" className="hover:underline">
+                {isAr ? "الدليل" : "Guide"}
+              </Link>
+              <Link href="/implementation" className="hover:underline">
+                {isAr ? "خطة التطبيق" : "Implementation"}
+              </Link>
+              <Link href="/blog" className="hover:underline">
+                {isAr ? "المدونة" : "Blog"}
+              </Link>
+              <Link href="/login" className="hover:underline">
+                {isAr ? "تسجيل الدخول" : "Sign In"}
+              </Link>
+              <Link href="/dashboard" className="hover:underline" style={{ color: "var(--accent-ink)" }}>
+                {isAr ? "مركز القيادة" : "Command Center"}
+              </Link>
+            </nav>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleLocale}
+                className="btn-secondary h-8 w-8 shrink-0 items-center justify-center"
+                aria-label={isAr ? "تبديل اللغة" : "Toggle language"}
+              >
+                <Globe className="h-3.5 w-3.5" style={{ color: "var(--text-muted)" }} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="btn-secondary h-8 w-8 shrink-0 items-center justify-center"
+                aria-label={isAr ? "تغيير المظهر" : "Toggle theme"}
+              >
+                {theme === "dark" ? (
+                  <Sun className="h-3.5 w-3.5" style={{ color: "var(--accent-ink)" }} aria-hidden="true" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5" style={{ color: "var(--text-secondary)" }} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+              © {new Date().getFullYear()} Garment Planet OS
+            </p>
           </div>
-          <nav aria-label={isAr ? "روابط التذييل" : "Footer links"} className="flex flex-wrap items-center justify-center gap-4 text-xs" style={{ color: "var(--text-secondary)" }}>
-            <Link href="/guide" className="hover:underline">
-              {isAr ? "الدليل" : "Guide"}
-            </Link>
-            <Link href="/implementation" className="hover:underline">
-              {isAr ? "خطة التطبيق" : "Implementation"}
-            </Link>
-            <Link href="/blog" className="hover:underline">
-              {isAr ? "المدونة" : "Blog"}
-            </Link>
-            <Link href="/login" className="hover:underline">
-              {isAr ? "تسجيل الدخول" : "Sign In"}
-            </Link>
-            <Link href="/dashboard" className="hover:underline" style={{ color: "var(--accent-ink)" }}>
-              {isAr ? "مركز القيادة" : "Command Center"}
-            </Link>
-          </nav>
-          <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-            © {new Date().getFullYear()} Garment Planet OS
-          </p>
-        </div>
-      </footer>
+        </footer>
+      </main>
     </div>
   );
 }
