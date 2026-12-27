@@ -134,7 +134,7 @@ export function QrFlow({ isAr }: { isAr: boolean }) {
                 key={s.code}
                 type="button"
                 onClick={() => setActive(idx)}
-                className="rounded-lg border p-3.5 text-start transition-colors"
+                className="rounded-lg border p-3.5 text-start transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]"
                 style={{
                   backgroundColor: on ? "var(--bg-elevated)" : "var(--bg-surface)",
                   borderColor: on ? "var(--accent)" : "var(--border-subtle)",

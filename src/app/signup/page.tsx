@@ -69,8 +69,17 @@ export default function SignupPage() {
 
     try {
       const supabase = getSupabaseBrowserClient();
-      if (supabase && password.length >= 6 && email) {
-        const { error: authError } = await supabase.auth.signUp({
+      if (supabase) {
+        if (!email || password.length < 6) {
+          setError(
+            isAr
+              ? "أدخل بريداً إلكترونياً صحيحاً وكلمة مرور من 6 أحرف على الأقل."
+              : "Enter a valid email and a password of at least 6 characters."
+          );
+          setLoading(false);
+          return;
+        }
+        const { data: signUpData, error: authError } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -84,6 +93,15 @@ export default function SignupPage() {
         });
         if (authError) {
           setError(authError.message);
+          setLoading(false);
+          return;
+        }
+        if (!signUpData.session) {
+          setError(
+            isAr
+              ? "تم إنشاء الحساب. افتح رابط التأكيد المرسل إلى بريدك الإلكتروني ثم سجّل الدخول."
+              : "Account created. Open the confirmation link sent to your email, then sign in."
+          );
           setLoading(false);
           return;
         }

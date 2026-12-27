@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import { Layers, Plus, QrCode } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Download, FileSpreadsheet, Layers, Plus, QrCode, Upload } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { downloadCsv, parseFabricRollsCsv } from "@/lib/csv";
 import { parseLocalizedNumber } from "@/lib/i18n";
 import { FabricYardChart } from "@/components/StationVisualizations";
 import { WarehouseQrScanner } from "@/components/WarehouseQrScanner";
@@ -21,6 +22,55 @@ export default function FabricYardPage() {
   const [lengthM, setLengthM] = useState("150");
   const [costPerM, setCostPerM] = useState("4.90");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedbackTone, setFeedbackTone] = useState<"success" | "danger">("success");
+  const csvInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExportRollsCsv = () => {
+    downloadCsv(
+      "fabric-rolls-garmentplanet.csv",
+      ["roll_code", "fabric_type", "color", "shade_lot", "gsm", "width_cm", "length_m", "remaining_m", "landed_cost_per_m", "supplier_name"],
+      rolls.map((r) => [
+        r.roll_code,
+        r.fabric_type,
+        r.color,
+        r.shade_lot,
+        r.gsm,
+        r.width_cm,
+        r.length_m,
+        r.remaining_m,
+        r.landed_cost_per_m,
+        r.supplier_name,
+      ])
+    );
+  };
+
+  const handleDownloadTemplate = () => {
+    downloadCsv(
+      "fabric-rolls-template.csv",
+      ["roll_code", "fabric_type", "color", "shade_lot", "gsm", "width_cm", "length_m", "landed_cost_per_m", "supplier_name"],
+      [["RL-2026-1001", "100% Combed Cotton Pique", "Navy Midnight", "LOT-A4", 220, 185, 150, 4.9, "Delta Textile Mills"]]
+    );
+  };
+
+  const handleImportRollsCsv = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const text = await file.text();
+    const { rolls: parsed, errors } = parseFabricRollsCsv(text);
+    if (parsed.length === 0) {
+      setFeedbackTone("danger");
+      setFeedback(errors[0] ?? (isAr ? "تعذر قراءة ملف CSV." : "Could not parse CSV file."));
+      return;
+    }
+    parsed.forEach((roll) => addRoll(roll));
+    setFeedbackTone("success");
+    setFeedback(
+      isAr
+        ? `تم استيراد ${parsed.length} رول قماش${errors.length > 0 ? ` (تم تخطي ${errors.length} صف)` : ""}`
+        : `Imported ${parsed.length} fabric rolls${errors.length > 0 ? ` (${errors.length} rows skipped)` : ""}`
+    );
+  };
 
   const handleRegisterRoll = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,6 +94,7 @@ export default function FabricYardPage() {
       supplier_name: "Delta Textile Mills",
     });
 
+    setFeedbackTone("success");
     setFeedback(
       isAr
         ? `تم تسجيل الرول ${code} (${len} متر · ${lot})`
@@ -63,10 +114,46 @@ export default function FabricYardPage() {
             ? "عزل صارم للوط الصباغة يمنع خلط الدرجات اللونية في شحنات التصدير. يدعم الأرقام العربية (٠-٩)."
             : "Strict shade-lot isolation prevents dye-lot mixing across export shipments. Supports Arabic-Indic numerals."
         }
+        actions={
+          <>
+            <input
+              ref={csvInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              onChange={handleImportRollsCsv}
+              className="hidden"
+              aria-label={isAr ? "استيراد ملف CSV للأقمشة" : "Import fabric rolls CSV"}
+            />
+            <button
+              type="button"
+              onClick={handleDownloadTemplate}
+              className="btn-secondary inline-flex h-9 items-center gap-1.5 px-3 text-xs"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+              {isAr ? "نموذج CSV" : "CSV Template"}
+            </button>
+            <button
+              type="button"
+              onClick={() => csvInputRef.current?.click()}
+              className="btn-secondary inline-flex h-9 items-center gap-1.5 px-3 text-xs"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              {isAr ? "استيراد CSV" : "Import CSV"}
+            </button>
+            <button
+              type="button"
+              onClick={handleExportRollsCsv}
+              className="btn-accent inline-flex h-9 items-center gap-1.5 px-3 text-xs"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              {isAr ? "تصدير Excel/CSV" : "Export CSV"}
+            </button>
+          </>
+        }
       />
 
       {feedback && (
-        <FeedbackBanner tone="success" message={feedback} onDismiss={() => setFeedback(null)} />
+        <FeedbackBanner tone={feedbackTone} message={feedback} onDismiss={() => setFeedback(null)} />
       )}
 
       {/* Register Incoming Roll */}

@@ -31,6 +31,7 @@ import { LogoMark } from "./brand/Logo";
 import { CommandPalette } from "./CommandPalette";
 import { OnboardingTour } from "./OnboardingTour";
 import { Drawer } from "./ui/Drawer";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 interface NavItem {
   href: string;
@@ -440,6 +441,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {t.status.syncNow} (<bdi dir="ltr">{pendingCount}</bdi>)
             </button>
           )}
+          <Link
+            href="/logout"
+            className="mt-2.5 block w-full rounded-md border px-2.5 py-1.5 text-center text-[11px] font-semibold transition-colors hover:bg-[var(--bg-elevated)]"
+            style={{ borderColor: "var(--border-subtle)", color: "var(--text-secondary)" }}
+          >
+            {isAr ? "تسجيل الخروج" : "Sign Out"}
+          </Link>
         </div>
       </div>
     </div>
@@ -691,6 +699,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </header>
+
+        {!isSupabaseConfigured() && (
+          <div
+            role="status"
+            className="mx-4 mt-3 rounded-lg border px-3 py-2 text-[11px] font-medium lg:mx-6"
+            style={{
+              borderColor: "var(--accent-border)",
+              backgroundColor: "var(--accent-soft)",
+              color: "var(--accent-ink)",
+            }}
+          >
+            {isAr
+              ? "وضع العرض التجريبي — البيانات تجريبية ومحفوظة محلياً على هذا المتصفح فقط. اربط Supabase لحفظ البيانات ومزامنتها بين الأجهزة."
+              : "Demo mode — data is sample data stored only in this browser. Connect Supabase to persist and sync data across devices."}
+          </div>
+        )}
 
         <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 p-4 lg:p-6">
           {children}

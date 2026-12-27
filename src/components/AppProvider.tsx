@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { Locale, translations, TranslationDict } from "@/lib/i18n";
 import {
   defaultPlatformConfig,
@@ -30,6 +31,9 @@ import {
   getAllScanMutations,
   markMutationsSynced,
 } from "@/lib/offline-queue";
+import { isSupabaseConfigured } from "@/lib/supabase";
+
+const REMOTE_ENABLED = isSupabaseConfigured();
 
 type Theme = "dark" | "light";
 export type Density = "comfortable" | "floor";
@@ -100,16 +104,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [factoryName, setFactoryName] = useState<string>("");
   const [logoDataUrl, setLogoDataUrl] = useState<string>("");
   const [rolls, setRolls] = useState<FabricRoll[]>(initialFabricRolls);
-  const [trims] = useState<TrimItem[]>(initialTrims);
+  const [trims, setTrims] = useState<TrimItem[]>(initialTrims);
   const [cutPlans, setCutPlans] = useState<CutPlan[]>(initialCutPlans);
   const [bundles, setBundles] = useState<ProductionBundle[]>(initialBundles);
   const [sewingLines, setSewingLines] = useState<SewingLineMetric[]>(initialSewingLines);
   const [subcontractOrders, setSubcontractOrders] = useState<SubcontractOrder[]>(initialSubcontractOrders);
   const [cartons, setCartons] = useState<PackingCarton[]>(initialCartons);
-  const [salesOrders] = useState<SalesOrder[]>(initialSalesOrders);
+  const [salesOrders, setSalesOrders] = useState<SalesOrder[]>(initialSalesOrders);
   const [operations, setOperations] = useState<OperationLogItem[]>(initialOperations);
   const [scanQueue, setScanQueue] = useState<FloorScanMutation[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [remoteReady, setRemoteReady] = useState(false);
 
   useEffect(() => {
     const readWithMigration = (newKey: string, oldKey: string): string | null => {
@@ -153,17 +158,72 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
   }, []);
 
+  // When Supabase is configured, load the tenant's saved snapshot from the server
+  // (overrides demo/local data) and only allow saving back after this resolves.
+  useEffect(() => {
+    let cancelled = false;
+    if (!REMOTE_ENABLED) {
+      setRemoteReady(true);
+      return;
+    }
+    (async () => {
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.ok) {
+          const payload = (await res.json()) as { state?: Record<string, unknown> | null };
+          const state = payload.state;
+          if (state && !cancelled) {
+            if (Array.isArray(state.rolls)) setRolls(state.rolls as FabricRoll[]);
+            if (Array.isArray(state.trims)) setTrims(state.trims as TrimItem[]);
+            if (Array.isArray(state.cutPlans)) setCutPlans(state.cutPlans as CutPlan[]);
+            if (Array.isArray(state.bundles)) setBundles(state.bundles as ProductionBundle[]);
+            if (Array.isArray(state.sewingLines)) setSewingLines(state.sewingLines as SewingLineMetric[]);
+            if (Array.isArray(state.subcontractOrders)) setSubcontractOrders(state.subcontractOrders as SubcontractOrder[]);
+            if (Array.isArray(state.cartons)) setCartons(state.cartons as PackingCarton[]);
+            if (Array.isArray(state.salesOrders)) setSalesOrders(state.salesOrders as SalesOrder[]);
+            if (Array.isArray(state.operations)) setOperations(state.operations as OperationLogItem[]);
+            if (state.config && typeof state.config === "object") {
+              setConfig((prev) => ({ ...prev, ...(state.config as Partial<PlatformConfig>) }));
+            }
+          }
+        }
+      } catch {
+        // Keep local data if the server is unreachable.
+      } finally {
+        if (!cancelled) setRemoteReady(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem(
         "garmentplanet_factory_state_v1",
-        JSON.stringify({ rolls, cutPlans, bundles, sewingLines, subcontractOrders, cartons })
+        JSON.stringify({ rolls, trims, cutPlans, bundles, sewingLines, subcontractOrders, cartons, salesOrders })
       );
     } catch {
       // ignore
     }
-  }, [hydrated, rolls, cutPlans, bundles, sewingLines, subcontractOrders, cartons]);
+  }, [hydrated, rolls, trims, cutPlans, bundles, sewingLines, subcontractOrders, cartons, salesOrders]);
+
+  // Debounced save of the tenant snapshot to Supabase (cross-device persistence).
+  useEffect(() => {
+    if (!REMOTE_ENABLED || !hydrated || !remoteReady) return;
+    const timer = setTimeout(() => {
+      fetch("/api/state", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: { rolls, trims, cutPlans, bundles, sewingLines, subcontractOrders, cartons, salesOrders, operations, config },
+        }),
+      }).catch(() => undefined);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [hydrated, remoteReady, rolls, trims, cutPlans, bundles, sewingLines, subcontractOrders, cartons, salesOrders, operations, config]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -263,6 +323,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addCutPlanAndBundles = (plan: CutPlan, newBundles: ProductionBundle[]) => {
     setCutPlans((prev) => [plan, ...prev]);
     setBundles((prev) => [...newBundles, ...prev]);
+
+    // Real BOM consumption: deduct trims by cut quantity × qty per garment.
+    const totalCutQty = newBundles.reduce((sum, b) => sum + b.cut_qty, 0);
+    if (totalCutQty > 0) {
+      setTrims((prev) =>
+        prev.map((t) => ({
+          ...t,
+          stock_qty: Math.max(0, Number((t.stock_qty - totalCutQty * t.bom_per_garment).toFixed(3))),
+        }))
+      );
+    }
+
     pushOp({
       station: 2,
       refCode: plan.cut_plan_code,
@@ -350,9 +422,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const pushMutationsToServer = async (mutations: FloorScanMutation[]): Promise<Set<string>> => {
+    if (mutations.length === 0) return new Set();
+    try {
+      const res = await fetch("/api/floor/scans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mutations }),
+      });
+      if (!res.ok) return new Set();
+      const data = (await res.json()) as { synced?: string[] };
+      return new Set(Array.isArray(data.synced) ? data.synced : []);
+    } catch {
+      return new Set();
+    }
+  };
+
   const recordFloorScan = async (mutation: FloorScanMutation) => {
-    const status: "pending" | "synced" = isOnline ? "synced" : "pending";
-    const entry: FloorScanMutation = { ...mutation, status };
+    // Always queue first, then mark synced only after the server acknowledges.
+    const entry: FloorScanMutation = { ...mutation, status: "pending" };
     await enqueueScanMutation(entry);
     setScanQueue((prev) => [entry, ...prev]);
 
@@ -380,18 +468,42 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       actor: mutation.operator_name,
       tone: "success",
     });
+
+    if (isOnline) {
+      const synced = await pushMutationsToServer([entry]);
+      if (synced.has(entry.client_mutation_id)) {
+        await markMutationsSynced([entry.client_mutation_id]);
+        setScanQueue((prev) =>
+          prev.map((m) =>
+            m.client_mutation_id === entry.client_mutation_id ? { ...m, status: "synced" } : m
+          )
+        );
+      }
+    }
   };
 
   const syncOfflineQueue = async () => {
-    const pendingIds = scanQueue.filter((m) => m.status === "pending").map((m) => m.client_mutation_id);
-    if (pendingIds.length === 0) return;
-    await markMutationsSynced(pendingIds);
+    const pending = scanQueue.filter((m) => m.status === "pending");
+    if (pending.length === 0) return;
+    const synced = await pushMutationsToServer(pending);
+    const syncedIds = pending
+      .filter((m) => synced.has(m.client_mutation_id))
+      .map((m) => m.client_mutation_id);
+    if (syncedIds.length === 0) return;
+    await markMutationsSynced(syncedIds);
     setScanQueue((prev) =>
-      prev.map((m) => (pendingIds.includes(m.client_mutation_id) ? { ...m, status: "synced" } : m))
+      prev.map((m) => (syncedIds.includes(m.client_mutation_id) ? { ...m, status: "synced" } : m))
     );
   };
 
   const pendingCount = useMemo(() => scanQueue.filter((m) => m.status === "pending").length, [scanQueue]);
+
+  // Auto-flush the offline queue as soon as connectivity returns.
+  useEffect(() => {
+    if (!isOnline || pendingCount === 0) return;
+    void syncOfflineQueue();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOnline, scanQueue]);
 
   const value: AppContextValue = {
     locale,
@@ -432,7 +544,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     syncOfflineQueue,
   };
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <AppContext.Provider value={value}>{children}</AppContext.Provider>
+    </MotionConfig>
+  );
 }
 
 export function useApp() {

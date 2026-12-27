@@ -6,6 +6,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { ShowcaseGallery } from "@/components/ShowcaseGallery";
+import { ScrollDrivenSlideshow } from "@/components/ScrollDrivenSlideshow";
 import { RoiCalculator } from "@/components/RoiCalculator";
 import { QrFlow } from "@/components/QrFlow";
 import { StationStepper, type StationStepItem } from "@/components/StationStepper";
@@ -255,8 +256,8 @@ export function HomePageClient() {
     >
       {/* Top Navbar */}
       <header className="card-glass sticky top-0 z-30">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-3 sm:px-4 lg:px-8">
-          <div className="flex shrink-0 items-center gap-2">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2.5 sm:px-4 lg:px-8">
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
@@ -266,44 +267,48 @@ export function HomePageClient() {
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
-            <Link href="/" className="shrink-0">
+            <Link href="/" className="shrink-0 rounded-lg py-0.5 transition-opacity hover:opacity-90">
               <span className="hidden sm:inline-flex">
                 <BrandLogo
-                  size={30}
+                  size={34}
                   variant="lockup"
                   descriptor={isAr ? "نظام تشغيل مصانع الملابس الجاهزة" : "Garment Factory OS (MES + ERP)"}
                 />
               </span>
               <span className="inline-flex sm:hidden">
-                <BrandLogo size={26} variant="compact" />
+                <BrandLogo size={28} variant="compact" />
               </span>
             </Link>
           </div>
 
           <nav
             aria-label={isAr ? "التنقل الرئيسي" : "Primary navigation"}
-            className="hidden items-center gap-4 whitespace-nowrap text-xs font-medium xl:flex"
-            style={{ color: "var(--text-secondary)" }}
+            className="hidden items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-xs font-medium xl:flex"
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--border-subtle)",
+              color: "var(--text-secondary)",
+            }}
           >
-            <a href="#lean-or" className="transition-colors hover:text-[var(--text-primary)]">
+            <a href="#lean-or" className="rounded-full px-3 py-1 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
               {isAr ? "الرشيق + OR" : "Lean & OR"}
             </a>
-            <a href="#layers" className="transition-colors hover:text-[var(--text-primary)]">
+            <a href="#layers" className="rounded-full px-3 py-1 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
               {isAr ? "طبقات 3D" : "3D Layers"}
             </a>
-            <a href="#showcase" className="transition-colors hover:text-[var(--text-primary)]">
+            <a href="#showcase" className="rounded-full px-3 py-1 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
               {isAr ? "المعرض" : "Showcase"}
             </a>
-            <a href="#modules" className="transition-colors hover:text-[var(--text-primary)]">
+            <a href="#modules" className="rounded-full px-3 py-1 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
               {isAr ? "الموديولات" : "Modules"}
             </a>
-            <a href="#roi" className="transition-colors hover:text-[var(--text-primary)]">
+            <a href="#roi" className="rounded-full px-3 py-1 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
               {isAr ? "التوفير" : "ROI"}
             </a>
-            <Link href="/guide" className="transition-colors hover:text-[var(--text-primary)]">
+            <Link href="/guide" className="rounded-full px-3 py-1 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
               {isAr ? "دليل 14 يوم" : "14-Day Guide"}
             </Link>
-            <Link href="/blog" className="transition-colors hover:text-[var(--text-primary)]">
+            <Link href="/blog" className="rounded-full px-3 py-1 transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]">
               {isAr ? "المدونة" : "Blog"}
             </Link>
           </nav>
@@ -518,7 +523,7 @@ export function HomePageClient() {
                           key={stage.code}
                           type="button"
                           onClick={() => setActiveStage(idx)}
-                          className="rounded-lg border py-1.5 font-mono-kpi text-xs font-semibold transition-all"
+                          className="rounded-lg border py-1.5 font-mono-kpi text-xs font-semibold transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.98]"
                           style={{
                             backgroundColor: isActive ? "var(--primary-bg)" : "var(--bg-elevated)",
                             color: isActive ? "var(--primary-fg)" : "var(--text-primary)",
@@ -570,6 +575,9 @@ export function HomePageClient() {
           </div>
         </section>
 
+        {/* Scroll-Driven Slideshow (Scroll-Scrubbed Carousel) */}
+        <ScrollDrivenSlideshow isAr={isAr} />
+
         {/* Interactive 3D Multi-Layer System Workflow (L1 -> L6) */}
         <div id="layers" className="stitch-rule">
           <WorkflowLayers3D isAr={isAr} />
@@ -583,115 +591,6 @@ export function HomePageClient() {
         {/* Interactive 3D Lean + Operations Research Flow */}
         <section id="lean-or-3d" className="stitch-rule mx-auto max-w-7xl px-4 py-12 lg:px-8">
           <LeanOrDiagram3D isAr={isAr} />
-        </section>
-
-        {/* Showcase / portfolio gallery */}
-        <ShowcaseGallery isAr={isAr} />
-
-        {/* Unified 6-Station Stepper (accessible tabs + readable grid, no scroll-jacking) */}
-        <section className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
-          <div className="mb-8 text-center">
-            <span
-              className="factory-ticket inline-block px-2.5 py-1 text-[11px] font-medium"
-              style={{
-                backgroundColor: "var(--accent-soft)",
-                borderColor: "var(--accent-border)",
-                color: "var(--accent-ink)",
-              }}
-            >
-              {isAr ? "المراحل الستة داخل المصنع" : "6-station factory architecture"}
-            </span>
-            <h2 className="mt-3 text-2xl font-semibold">
-              {isAr ? "تصفح المراحل الستة بالتشغيل التفاعلي" : "Explore the 6-station architecture"}
-            </h2>
-          </div>
-
-          <StationStepper
-            steps={STAGES_3D}
-            activeIndex={activeStage}
-            onSelect={setActiveStage}
-            isAr={isAr}
-            mode="showcase"
-          />
-        </section>
-
-        {/* Enterprise ERP Modules */}
-        <section id="modules" className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
-          <div className="mb-8 text-center">
-            <h2 className="text-2xl font-semibold">
-              {isAr ? "منظومة ERP متكاملة تغنيك عن أودو وأي نظام آخر" : "Complete enterprise ERP built for apparel"}
-            </h2>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-              {isAr
-                ? "كل موديول مربوط لحظياً بدفتر التكاليف بدون تكرار بيانات أو إدخال يدوي"
-                : "Every module feeds the same zero-drift financial & operational ledger."}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                icon: Cpu,
-                title: isAr ? "التصنيع الرشيق وبحوث العمليات (Lean + OR)" : "Lean & Operations Research (OR)",
-                desc: isAr
-                  ? "موازنة خطوط الإنتاج آلياً لأي عدد ماكينات، تنبيهات Andon وسقف WIP، ومحاكي تقليل هالك القص."
-                  : "Dynamic line balancing for any machine scale, Kanban WIP/Andon alerts & cutting stock optimizer.",
-                href: "/dashboard/lean-or",
-              },
-              {
-                icon: Fingerprint,
-                title: isAr ? "إدارة العمال والبصمة (3 ضغطات)" : "Scalable Operator & Biometric Log",
-                desc: isAr
-                  ? "فصل كامل بين بصمة الحضور والانصراف وتقفيل الإنتاج آخر اليوم بواجهة لمس مبسطة لأي عدد عمال."
-                  : "Strict separation of biometric attendance and 3-tap end-of-shift QC/output logging.",
-                href: "/dashboard/operator-check",
-              },
-              {
-                icon: Calculator,
-                title: isAr ? "المحاسبة العامة والتكاليف" : "Accounting & COGM",
-                desc: isAr ? "شجرة حسابات، فواتير AR/AP، أجور القطعة، وقائمة دخل لحظية." : "General ledger, AR/AP, piece-rate payroll & real-time P&L.",
-                href: "/dashboard/accounting",
-              },
-              {
-                icon: Users,
-                title: isAr ? "إدارة العملاء والصفقات (CRM)" : "Apparel Buyers CRM",
-                desc: isAr ? "متابعة العملاء من طلب العينة حتى تسعير FOB/CM وأمر التصدير." : "Track buyers from sampling to FOB/CM quotes and export orders.",
-                href: "/dashboard/crm",
-              },
-              {
-                icon: QrCode,
-                title: isAr ? "ماسح QR المخزني وشاشة الأرضية PWA" : "Hardware QR & Offline PWA",
-                desc: isAr ? "ربط أجهزة الباركود USB/Bluetooth للجرد والصرف ومسح الباندلات بدون إنترنت." : "USB/Bluetooth 2D QR scanners for warehouse audit plus offline-first floor terminal.",
-                href: "/dashboard/fabric-yard",
-              },
-              {
-                icon: Sliders,
-                title: isAr ? "تخصيص كامل لكل مصنع (White-Label)" : "Full Factory Customization",
-                desc: isAr ? "رفع اللوجو، تخصيص الأقسام، عدد العمال والماكينات، وأهداف كل مرحلة." : "Custom logo, departments, worker/machine scale, per-stage KPIs & biometric config.",
-                href: "/dashboard/settings",
-              },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  className="card-industrial card-industrial-hover flex flex-col justify-between p-5"
-                >
-                  <div>
-                    <Icon className="h-5 w-5" style={{ color: "var(--accent-ink)" }} aria-hidden="true" />
-                    <h3 className="mt-3 text-sm font-semibold">{card.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                      {card.desc}
-                    </p>
-                  </div>
-                  <div className="mt-4 font-mono-kpi text-[11px] font-medium" style={{ color: "var(--accent-ink)" }}>
-                    {isAr ? "استكشف الموديول" : "Explore module"}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
         </section>
 
         {/* Lean Manufacturing + Operations Research Section */}
@@ -898,6 +797,115 @@ export function HomePageClient() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Showcase / portfolio gallery */}
+        <ShowcaseGallery isAr={isAr} />
+
+        {/* Unified 6-Station Stepper (accessible tabs + readable grid, no scroll-jacking) */}
+        <section className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
+          <div className="mb-8 text-center">
+            <span
+              className="factory-ticket inline-block px-2.5 py-1 text-[11px] font-medium"
+              style={{
+                backgroundColor: "var(--accent-soft)",
+                borderColor: "var(--accent-border)",
+                color: "var(--accent-ink)",
+              }}
+            >
+              {isAr ? "المراحل الستة داخل المصنع" : "6-station factory architecture"}
+            </span>
+            <h2 className="mt-3 text-2xl font-semibold">
+              {isAr ? "تصفح المراحل الستة بالتشغيل التفاعلي" : "Explore the 6-station architecture"}
+            </h2>
+          </div>
+
+          <StationStepper
+            steps={STAGES_3D}
+            activeIndex={activeStage}
+            onSelect={setActiveStage}
+            isAr={isAr}
+            mode="showcase"
+          />
+        </section>
+
+        {/* Enterprise ERP Modules */}
+        <section id="modules" className="stitch-rule mx-auto max-w-7xl px-4 py-14 lg:px-8">
+          <div className="mb-8 text-center">
+            <h2 className="text-2xl font-semibold">
+              {isAr ? "منظومة ERP متكاملة تغنيك عن أودو وأي نظام آخر" : "Complete enterprise ERP built for apparel"}
+            </h2>
+            <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
+              {isAr
+                ? "كل موديول مربوط لحظياً بدفتر التكاليف بدون تكرار بيانات أو إدخال يدوي"
+                : "Every module feeds the same zero-drift financial & operational ledger."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                icon: Cpu,
+                title: isAr ? "التصنيع الرشيق وبحوث العمليات (Lean + OR)" : "Lean & Operations Research (OR)",
+                desc: isAr
+                  ? "موازنة خطوط الإنتاج آلياً لأي عدد ماكينات، تنبيهات Andon وسقف WIP، ومحاكي تقليل هالك القص."
+                  : "Dynamic line balancing for any machine scale, Kanban WIP/Andon alerts & cutting stock optimizer.",
+                href: "/dashboard/lean-or",
+              },
+              {
+                icon: Fingerprint,
+                title: isAr ? "إدارة العمال والبصمة (3 ضغطات)" : "Scalable Operator & Biometric Log",
+                desc: isAr
+                  ? "فصل كامل بين بصمة الحضور والانصراف وتقفيل الإنتاج آخر اليوم بواجهة لمس مبسطة لأي عدد عمال."
+                  : "Strict separation of biometric attendance and 3-tap end-of-shift QC/output logging.",
+                href: "/dashboard/operator-check",
+              },
+              {
+                icon: Calculator,
+                title: isAr ? "المحاسبة العامة والتكاليف" : "Accounting & COGM",
+                desc: isAr ? "شجرة حسابات، فواتير AR/AP، أجور القطعة، وقائمة دخل لحظية." : "General ledger, AR/AP, piece-rate payroll & real-time P&L.",
+                href: "/dashboard/accounting",
+              },
+              {
+                icon: Users,
+                title: isAr ? "إدارة العملاء والصفقات (CRM)" : "Apparel Buyers CRM",
+                desc: isAr ? "متابعة العملاء من طلب العينة حتى تسعير FOB/CM وأمر التصدير." : "Track buyers from sampling to FOB/CM quotes and export orders.",
+                href: "/dashboard/crm",
+              },
+              {
+                icon: QrCode,
+                title: isAr ? "ماسح QR المخزني وشاشة الأرضية PWA" : "Hardware QR & Offline PWA",
+                desc: isAr ? "ربط أجهزة الباركود USB/Bluetooth للجرد والصرف ومسح الباندلات بدون إنترنت." : "USB/Bluetooth 2D QR scanners for warehouse audit plus offline-first floor terminal.",
+                href: "/dashboard/fabric-yard",
+              },
+              {
+                icon: Sliders,
+                title: isAr ? "تخصيص كامل لكل مصنع (White-Label)" : "Full Factory Customization",
+                desc: isAr ? "رفع اللوجو، تخصيص الأقسام، عدد العمال والماكينات، وأهداف كل مرحلة." : "Custom logo, departments, worker/machine scale, per-stage KPIs & biometric config.",
+                href: "/dashboard/settings",
+              },
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.href}
+                  href={card.href}
+                  className="card-industrial card-industrial-hover flex flex-col justify-between p-5"
+                >
+                  <div>
+                    <Icon className="h-5 w-5" style={{ color: "var(--accent-ink)" }} aria-hidden="true" />
+                    <h3 className="mt-3 text-sm font-semibold">{card.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                      {card.desc}
+                    </p>
+                  </div>
+                  <div className="mt-4 font-mono-kpi text-[11px] font-medium" style={{ color: "var(--accent-ink)" }}>
+                    {isAr ? "استكشف الموديول" : "Explore module"}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
 

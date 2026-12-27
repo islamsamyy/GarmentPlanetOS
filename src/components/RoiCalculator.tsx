@@ -152,6 +152,7 @@ export function RoiCalculator({ isAr }: { isAr: boolean }) {
                 max={300}
                 step={10}
                 value={a.machines}
+                aria-label={isAr ? "عدد ماكينات الحياكة" : "Sewing machines"}
                 onChange={(e) => set("machines", Number(e.target.value))}
                 className="mt-2 w-full accent-[var(--accent)]"
               />
@@ -218,7 +219,7 @@ export function RoiCalculator({ isAr }: { isAr: boolean }) {
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: "var(--bg-surface)" }}>
                     <div
-                      className="h-full rounded-full"
+                      className="h-full rounded-full transition-[width] duration-200 ease-[var(--ease-out)]"
                       style={{ width: `${(b.v / maxBar) * 100}%`, backgroundColor: "var(--accent)" }}
                     />
                   </div>

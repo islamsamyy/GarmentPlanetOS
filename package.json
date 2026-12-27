@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/system-verification.test.mjs"
+    "test": "node --test tests/system-verification.test.mjs tests/calc.test.mjs tests/csv.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.14",

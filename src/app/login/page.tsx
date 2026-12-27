@@ -6,18 +6,22 @@ import { useRouter } from "next/navigation";
 import { Lock, Mail, ShieldCheck, ArrowLeft } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { useApp } from "@/components/AppProvider";
-import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase";
 
 type Role = "owner" | "production_manager" | "floor_supervisor" | "accountant";
+
+const DEMO_EMAIL = "owner@delta-apparel.com";
+const DEMO_PASSWORD_PLACEHOLDER = "••••••••••••";
 
 export default function LoginPage() {
   const router = useRouter();
   const { locale } = useApp();
   const isAr = locale === "ar";
+  const supabaseConfigured = isSupabaseConfigured();
 
-  const [email, setEmail] = useState("owner@delta-apparel.com");
-  const [password, setPassword] = useState("••••••••••••");
-  const [tenantSlug, setTenantSlug] = useState("delta-apparel-01");
+  const [email, setEmail] = useState(supabaseConfigured ? "" : DEMO_EMAIL);
+  const [password, setPassword] = useState(supabaseConfigured ? "" : DEMO_PASSWORD_PLACEHOLDER);
+  const [tenantSlug, setTenantSlug] = useState(supabaseConfigured ? "" : "delta-apparel-01");
   const [role, setRole] = useState<Role>("owner");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -29,25 +33,36 @@ export default function LoginPage() {
 
     try {
       const supabase = getSupabaseBrowserClient();
-      if (supabase && password !== "••••••••••••") {
+      if (supabase) {
+        // Production mode: a real Supabase session is mandatory.
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) {
           setError(authError.message);
           setLoading(false);
           return;
         }
+      } else if (password !== DEMO_PASSWORD_PLACEHOLDER) {
+        setError(
+          isAr
+            ? "وضع العرض التجريبي يعمل بدون Supabase — استخدم كلمة المرور التجريبية أو أضف متغيرات Supabase."
+            : "Demo mode is not connected to Supabase — keep the demo placeholder password or configure Supabase env vars."
+        );
+        setLoading(false);
+        return;
       }
 
       localStorage.setItem(
         "garmentplanet_session_v1",
         JSON.stringify({
           email,
-          tenantSlug,
+          tenantSlug: tenantSlug || "delta-apparel-01",
           role,
+          demo: !supabase,
           loggedInAt: new Date().toISOString(),
         })
       );
-      router.push("/dashboard");
+      const nextPath = new URLSearchParams(window.location.search).get("next");
+      router.push(nextPath && nextPath.startsWith("/dashboard") ? nextPath : "/dashboard");
     } catch {
       setError(isAr ? "تعذر تسجيل الدخول، حاول مرة أخرى." : "Unable to sign in. Please try again.");
       setLoading(false);

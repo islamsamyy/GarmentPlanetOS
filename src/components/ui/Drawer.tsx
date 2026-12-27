@@ -32,13 +32,14 @@ export function Drawer({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay
-          className="fixed inset-0 backdrop-blur-[2px]"
+          className="drawer-overlay fixed inset-0 backdrop-blur-[2px]"
           style={{ zIndex: "var(--z-overlay)", backgroundColor: "rgba(0, 0, 0, 0.65)" }}
         />
         <Dialog.Content
           dir={dir}
+          data-side={side}
           aria-describedby={description ? undefined : undefined}
-          className={`fixed ${positionClass} flex w-[min(88vw,22rem)] flex-col overflow-y-auto p-5 outline-none`}
+          className={`drawer-panel fixed ${positionClass} flex w-[min(88vw,22rem)] flex-col overflow-y-auto p-5 outline-none`}
           style={{
             zIndex: "var(--z-dialog)",
             backgroundColor: "var(--bg-surface)",

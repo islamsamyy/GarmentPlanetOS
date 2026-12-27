@@ -13,6 +13,7 @@ export default function LogoutPage() {
   useEffect(() => {
     const runSignOut = async () => {
       try {
+        localStorage.removeItem("garmentplanet_session_v1");
         localStorage.removeItem("stitchplant_session_v1");
         const supabase = getSupabaseBrowserClient();
         if (supabase) {

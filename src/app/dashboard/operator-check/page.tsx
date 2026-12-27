@@ -617,7 +617,7 @@ export default function OperatorCheckPage() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setActiveMode("end_of_day")}
-            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold transition-all ${
+            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.985] ${
               activeMode === "end_of_day" ? "bg-amber-400 text-slate-950 border-amber-400" : ""
             }`}
             style={activeMode !== "end_of_day" ? { borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-surface)" } : undefined}
@@ -627,7 +627,7 @@ export default function OperatorCheckPage() {
           </button>
           <button
             onClick={() => setActiveMode("attendance")}
-            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold transition-all ${
+            className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.985] ${
               activeMode === "attendance" ? "bg-amber-400 text-slate-950 border-amber-400" : ""
             }`}
             style={activeMode !== "attendance" ? { borderColor: "var(--border-subtle)", backgroundColor: "var(--bg-surface)" } : undefined}
@@ -758,7 +758,7 @@ export default function OperatorCheckPage() {
                   key={op.machine_code}
                   type="button"
                   onClick={() => handlePunchInOut(op.checked_in ? "OUT" : "IN", op.machine_code)}
-                  className="rounded-lg border p-2.5 text-start transition-all"
+                  className="rounded-lg border p-2.5 text-start transition-[background-color,border-color,transform] duration-150 active:scale-[0.985]"
                   style={{
                     borderColor: isSelected
                       ? "var(--viz-active)"
@@ -822,7 +822,7 @@ export default function OperatorCheckPage() {
               )}
               <div className="mt-2 h-2 w-44 overflow-hidden rounded-full bg-slate-800">
                 <div
-                  className="h-full rounded-full bg-amber-400 transition-all"
+                  className="h-full rounded-full bg-amber-400 transition-[width] duration-200 ease-[var(--ease-out)]"
                   style={{ width: `${Math.min(100, Math.round((produced / Math.max(selected.target_qty, 1)) * 100))}%` }}
                 />
               </div>
@@ -1070,7 +1070,7 @@ export default function OperatorCheckPage() {
               <button
                 key={op.machine_code}
                 onClick={() => setSelectedCode(op.machine_code)}
-                className="rounded-lg border p-2 text-start transition-all"
+                className="rounded-lg border p-2 text-start transition-[background-color,border-color,transform] duration-150 active:scale-[0.985]"
                 style={{
                   borderColor: active ? "var(--viz-active)" : "var(--border-subtle)",
                   backgroundColor: active ? "var(--accent-soft)" : "var(--bg-elevated)",

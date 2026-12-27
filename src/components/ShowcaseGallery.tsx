@@ -147,7 +147,7 @@ export function ShowcaseGallery({ isAr }: { isAr: boolean }) {
                   key={f.id}
                   type="button"
                   onClick={() => setFilter(f.id)}
-                  className="rounded-md border px-3 py-1.5 text-xs font-medium transition-colors"
+                  className="rounded-md border px-3 py-1.5 text-xs font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.98]"
                   style={{
                     backgroundColor: active ? "var(--primary-bg)" : "var(--bg-surface)",
                     color: active ? "var(--primary-fg)" : "var(--text-secondary)",
@@ -179,7 +179,7 @@ export function ShowcaseGallery({ isAr }: { isAr: boolean }) {
                     alt={isAr ? `${item.titleAr} — ${item.descAr}` : `${item.titleEn} — ${item.descEn}`}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.03]"
                   />
                   <span
                     className="font-mono-kpi absolute start-3 top-3 rounded-md border px-2 py-0.5 text-[11px] font-medium"

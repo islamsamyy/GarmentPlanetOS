@@ -65,7 +65,7 @@ export function FilterBar({
                   type="button"
                   onClick={() => onChipChange(chip.id)}
                   aria-pressed={selected}
-                  className="rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors"
+                  className="rounded-md border px-2.5 py-1.5 text-xs font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98]"
                   style={{
                     backgroundColor: selected ? "var(--accent-soft)" : "var(--bg-elevated)",
                     borderColor: selected ? "var(--accent-border)" : "var(--border-subtle)",

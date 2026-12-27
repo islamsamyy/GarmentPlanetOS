@@ -316,7 +316,7 @@ export default function CommandCenterPage() {
               <Link
                 key={st.code}
                 href={st.href}
-                className="group flex flex-col justify-between rounded-lg border p-3.5 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
+                className="group flex flex-col justify-between rounded-lg border p-3.5 transition-[background-color,border-color,transform] duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)] active:scale-[0.99]"
                 style={{
                   borderColor: "var(--border-subtle)",
                   backgroundColor: "var(--bg-elevated)",
@@ -330,7 +330,7 @@ export default function CommandCenterPage() {
                     <bdi dir="ltr">{st.code}</bdi>
                   </span>
                   <ArrowUpRight
-                    className="icon-directional h-3.5 w-3.5 opacity-40 transition-opacity group-hover:opacity-100"
+                    className="icon-directional h-3.5 w-3.5 opacity-40 transition-opacity duration-150 group-hover:opacity-100"
                     style={{ color: "var(--text-secondary)" }}
                     aria-hidden="true"
                   />

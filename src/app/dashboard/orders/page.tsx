@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { FileSpreadsheet } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { downloadCsv } from "@/lib/csv";
 import { computeBundleEconomics } from "@/lib/factory-data";
 import { ExportMarginChart } from "@/components/StationVisualizations";
 import { PageHeader, StatusBadge, Tone } from "@/components/ui/primitives";
@@ -17,6 +18,37 @@ export default function ExportOrdersPage() {
     return { label: isAr ? "تحت التشغيل" : "In Production", tone: "accent" };
   };
 
+  const handleExportOrdersCsv = () => {
+    downloadCsv(
+      "export-orders-garmentplanet.csv",
+      ["order_code", "buyer_name", "style_code", "pricing_mode", "unit_price_usd", "ordered_qty", "grade_a_qty", "loss_qty", "total_cost_usd", "revenue_usd", "margin_pct", "ship_date", "status"],
+      salesOrders.map((so) => {
+        const orderBundles = bundles.filter((b) => b.order_code === so.order_code);
+        const econs = orderBundles.map((b) => computeBundleEconomics(b));
+        const gradeA = econs.reduce((s, e) => s + e.surviving_grade_a_qty, 0);
+        const totalLoss = econs.reduce((s, e) => s + e.total_loss_qty, 0);
+        const totalCost = econs.reduce((s, e) => s + e.total_accumulated_cost, 0);
+        const revenue = gradeA * so.unit_price;
+        const marginPct = revenue > 0 ? ((revenue - totalCost) / revenue) * 100 : 0;
+        return [
+          so.order_code,
+          so.buyer_name,
+          so.style_code,
+          so.pricing_mode,
+          so.unit_price.toFixed(2),
+          so.ordered_qty,
+          gradeA,
+          totalLoss,
+          totalCost.toFixed(2),
+          revenue.toFixed(2),
+          marginPct.toFixed(1),
+          so.ship_date,
+          so.status,
+        ];
+      })
+    );
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -27,6 +59,16 @@ export default function ExportOrdersPage() {
           isAr
             ? "صافي ربحية أوامر FOB / CM بعد دمج هالك القماش، الإكسسوار، أجور القطعة، التصنيع الخارجي وإعادة توزيع مرفوضات الجودة."
             : "Unit economics combining fabric waste, trims BOM, piece-rate labor, subcontracting, and QC reject redistribution."
+        }
+        actions={
+          <button
+            type="button"
+            onClick={handleExportOrdersCsv}
+            className="btn-accent inline-flex h-9 items-center gap-1.5 px-3.5 text-xs"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {isAr ? "تصدير Excel/CSV" : "Export CSV"}
+          </button>
         }
       />
 

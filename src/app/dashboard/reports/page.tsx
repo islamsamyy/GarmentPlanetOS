@@ -36,6 +36,23 @@ export default function ReportsCenterPage() {
   const totalActualMin = sewingLines.reduce((s, l) => s + l.actual_minutes_spent, 0);
   const samEff = totalActualMin > 0 ? (totalEarnedSam / totalActualMin) * 100 : 0;
   const totalRejects = bundles.reduce((s, b) => s + b.reject_qty + b.subcontract_damaged_qty, 0);
+  const totalCutQty = bundles.reduce((s, b) => s + b.cut_qty, 0);
+  const totalDefects = bundles.reduce(
+    (s, b) => s + b.reject_qty + b.rework_qty + b.grade_b_qty + b.subcontract_damaged_qty,
+    0
+  );
+  const dhuPct = totalCutQty > 0 ? (totalDefects / totalCutQty) * 100 : 0;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const onTrackOrders = salesOrders.filter(
+    (o) => o.status === "shipped" || o.status === "packed" || o.ship_date >= todayIso
+  ).length;
+  const otifPct = salesOrders.length > 0 ? (onTrackOrders / salesOrders.length) * 100 : 0;
+  const lineBalancePct =
+    sewingLines.length > 0
+      ? (sewingLines.reduce((s, l) => s + Math.min(l.hourly_actual_pcs / Math.max(l.hourly_target_pcs, 1), 1), 0) /
+          sewingLines.length) *
+        100
+      : 0;
 
   const reports: ReportDef[] = useMemo(
     () => [
@@ -55,7 +72,7 @@ export default function ReportsCenterPage() {
       { id: "RPT-09", code: "RPT-09", category: "quality", arTitle: "إعادة توزيع تكلفة الهالك (Zero-Drift)", enTitle: "Auto Reject Cost Redistribution", arDesc: "أثر الهالك والدرجة الثانية على تكلفة القطعة السليمة.", enDesc: "Nominal vs. redistributed Grade-A unit cost uplift.", kpiLabel: "Losses", kpiValue: `${totalRejects} pcs` },
       { id: "RPT-10", code: "RPT-10", category: "quality", arTitle: "تحليل أكواد العيوب (Pareto AQL)", enTitle: "Defect Codes Pareto (AQL)", arDesc: "أكثر عيوب الحياكة والغسيل تكراراً لمعالجتها جذرياً.", enDesc: "Top recurring sewing & wash defect codes.", kpiLabel: "Standard", kpiValue: "AQL 2.5" },
       { id: "RPT-11", code: "RPT-11", category: "quality", arTitle: "أداء المغاسل والتصنيع الخارجي", enTitle: "Subcontracting & Wash Vendor Audit", arDesc: "مقارنة المرسل والسليم والتالف لكل مغسلة ومورد.", enDesc: "Sent, returned good & damaged qty per vendor.", kpiLabel: "Orders", kpiValue: `${subcontractOrders.length}` },
-      { id: "RPT-12", code: "RPT-12", category: "quality", arTitle: "تقرير إعادة التشغيل (Rework Rate)", enTitle: "End-Line Rework & DHU Report", arDesc: "حساب نسبة العيوب لكل 100 وحدة (DHU) وتكلفة الإصلاح.", enDesc: "Defects per Hundred Units (DHU) & rework tracking.", kpiLabel: "DHU", kpiValue: "3.4%" },
+      { id: "RPT-12", code: "RPT-12", category: "quality", arTitle: "تقرير إعادة التشغيل (Rework Rate)", enTitle: "End-Line Rework & DHU Report", arDesc: "حساب نسبة العيوب لكل 100 وحدة (DHU) وتكلفة الإصلاح.", enDesc: "Defects per Hundred Units (DHU) & rework tracking.", kpiLabel: "DHU", kpiValue: `${dhuPct.toFixed(1)}%` },
 
       // Finance, Export & CRM (13-16)
       { id: "RPT-13", code: "RPT-13", category: "finance", arTitle: "هامش التصدير الحقيقي (FOB / CM)", enTitle: "True Export Gross Margin", arDesc: "الربح الصافي لكل أمر تصدير بعد كافة التكاليف والهالك.", enDesc: "Locked FOB/CM margin per sales order.", kpiLabel: "Orders", kpiValue: `${salesOrders.length}` },
@@ -64,12 +81,12 @@ export default function ReportsCenterPage() {
       { id: "RPT-16", code: "RPT-16", category: "finance", arTitle: "قائمة التعبئة والكراتين (Packing List)", enTitle: "Export Ratio-Pack & Carton List", arDesc: "تفصيل المقاسات والأوزان وملصقات QR لكل كرتونة.", enDesc: "Assortment ratios, net/gross weights & carton QR.", kpiLabel: "Pack", kpiValue: "Ratio Pack" },
 
       // Lean & Operations Research (17-20)
-      { id: "RPT-17", code: "RPT-17", category: "lean_or", arTitle: "توازن خطوط الإنتاج (OR MILP)", enTitle: "OR Assembly Line Balancing", arDesc: "توزيع العمال الأمثل على العمليات وتقليل وقت الانتظار.", enDesc: "Optimal operator allocation & idle time reduction.", kpiLabel: "Balance", kpiValue: "91.4%" },
+      { id: "RPT-17", code: "RPT-17", category: "lean_or", arTitle: "توازن خطوط الإنتاج (OR MILP)", enTitle: "OR Assembly Line Balancing", arDesc: "توزيع العمال الأمثل على العمليات وتقليل وقت الانتظار.", enDesc: "Optimal operator allocation & idle time reduction.", kpiLabel: "Balance", kpiValue: `${lineBalancePct.toFixed(1)}%` },
       { id: "RPT-18", code: "RPT-18", category: "lean_or", arTitle: "رصد عنق الزجاجة وسقف WIP (Andon)", enTitle: "Bottleneck & Kanban WIP Cap", arDesc: "تحديد العمليات المتكدسة قبل توقف الخط الإنتاجي.", enDesc: "Flags stations exceeding Lean Kanban WIP limits.", kpiLabel: "Andon", kpiValue: "Live" },
       { id: "RPT-19", code: "RPT-19", category: "lean_or", arTitle: "وفر بحوث العمليات في القص (Cutting Stock)", enTitle: "Cutting Stock Optimization ROI", arDesc: "تقدير الأمتار والأموال الموفرة عند تحسين نسب المقاسات.", enDesc: "Projected fabric & cash saved via OR nesting.", kpiLabel: "Target", kpiValue: "≥ 88.5%" },
-      { id: "RPT-20", code: "RPT-20", category: "lean_or", arTitle: "مؤشر جاهزية الشحن والالتزام (OTIF)", enTitle: "On-Time In-Full (OTIF) Delivery", arDesc: "قياس الالتزام بمواعيد شحن التصدير وتجنب غرامات التأخير.", enDesc: "Tracks shipment readiness against buyer ship dates.", kpiLabel: "OTIF", kpiValue: "96.2%" },
+      { id: "RPT-20", code: "RPT-20", category: "lean_or", arTitle: "مؤشر جاهزية الشحن والالتزام (OTIF)", enTitle: "On-Time In-Full (OTIF) Delivery", arDesc: "قياس الالتزام بمواعيد شحن التصدير وتجنب غرامات التأخير.", enDesc: "Tracks shipment readiness against buyer ship dates.", kpiLabel: "OTIF", kpiValue: `${otifPct.toFixed(1)}%` },
     ],
-    [avgMarker, bundles.length, rolls.length, salesOrders.length, samEff, sewingLines.length, subcontractOrders.length, totalPayroll, totalRejects, totalRemMeters, trims.length]
+    [avgMarker, bundles.length, dhuPct, lineBalancePct, otifPct, rolls.length, salesOrders.length, samEff, sewingLines.length, subcontractOrders.length, totalPayroll, totalRejects, totalRemMeters, trims.length]
   );
 
   const filtered = reports.filter((r) => {
@@ -515,10 +532,10 @@ export default function ReportsCenterPage() {
             <button
               key={r.id}
               onClick={() => setSelectedId(r.id)}
-              className="card-industrial p-4 text-start transition-all"
+              className="card-industrial p-4 text-start transition-[background-color,border-color,transform] duration-150 active:scale-[0.99]"
               style={{
-                borderColor: active ? "#f5b800" : "var(--border-subtle)",
-                backgroundColor: active ? "rgba(245, 184, 0, 0.10)" : "var(--bg-surface)",
+                borderColor: active ? "var(--viz-active)" : "var(--border-subtle)",
+                backgroundColor: active ? "var(--warning-soft)" : "var(--bg-surface)",
               }}
             >
               <div className="flex items-center justify-between">

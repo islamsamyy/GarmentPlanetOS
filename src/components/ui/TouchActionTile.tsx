@@ -22,7 +22,7 @@ export function TouchActionTile({
     <button
       type="button"
       className={cn(
-        "floor-target flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-3 text-start transition-colors",
+        "floor-target flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 py-3 text-start transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.985]",
         className
       )}
       style={{
